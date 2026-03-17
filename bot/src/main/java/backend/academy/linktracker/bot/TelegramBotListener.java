@@ -1,6 +1,5 @@
 package backend.academy.linktracker.bot;
 
-import backend.academy.linktracker.bot.commands.ChatCommandInvocation;
 import backend.academy.linktracker.bot.commands.ChatCommandRegistry;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
@@ -27,7 +26,7 @@ public class TelegramBotListener {
                 Message message = update.message();
                 if (message == null || message.text() == null || message.text().isBlank()) continue;
                 String text = message.text();
-                commandRegistry.parseString(text).ifPresent(ChatCommandInvocation::action);
+                commandRegistry.parseString(text).ifPresent(invocation -> invocation.handle(message));
             }
             return UpdatesListener.CONFIRMED_UPDATES_ALL;
         });

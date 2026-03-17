@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.commands;
 
+import com.pengrad.telegrambot.model.Message;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -15,5 +16,5 @@ public class HelpChatCommand implements ChatCommand {
     }
 
     @Override
-    public void action(String body) {}
+    public void handle(String body, Message message) {}
 }

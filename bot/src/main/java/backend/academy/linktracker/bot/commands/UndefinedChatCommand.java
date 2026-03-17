@@ -1,5 +1,7 @@
 package backend.academy.linktracker.bot.commands;
 
+import com.pengrad.telegrambot.model.Message;
+
 public class UndefinedChatCommand implements ChatCommand {
     private final String name;
 
@@ -21,5 +23,5 @@ public class UndefinedChatCommand implements ChatCommand {
     }
 
     @Override
-    public void action(String body) {}
+    public void handle(String body, Message message) {}
 }
