@@ -5,6 +5,11 @@ spring:
   application:
     name: bot
 
+logging:
+  structured:
+    format:
+      console: logstash
+
 app:
   telegram:
     url: https://api.telegram.org/bot
