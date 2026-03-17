@@ -54,13 +54,13 @@ public class TelegramBotListener {
                 String text = message.text();
                 commandRegistry.parseString(text).ifPresent(invocation -> {
                     log.atInfo()
-                        .addKeyValue(
-                            "command",
-                            invocation.delegate().prefix()
-                                + invocation.delegate().name())
-                        .addKeyValue("body", invocation.body())
-                        .addKeyValue("command_class", invocation.delegate()::getClass)
-                        .log("Command invocation");
+                            .addKeyValue(
+                                    "command",
+                                    invocation.delegate().prefix()
+                                            + invocation.delegate().name())
+                            .addKeyValue("body", invocation.body())
+                            .addKeyValue("command_class", invocation.delegate()::getClass)
+                            .log("Command invocation");
                     invocation.handle(message);
                 });
             }
