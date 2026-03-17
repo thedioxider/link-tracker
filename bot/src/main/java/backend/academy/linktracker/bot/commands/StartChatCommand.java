@@ -15,5 +15,5 @@ public class StartChatCommand implements ChatCommand {
     }
 
     @Override
-    public void action() {}
+    public void action(String body) {}
 }
