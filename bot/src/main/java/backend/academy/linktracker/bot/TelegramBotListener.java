@@ -31,8 +31,8 @@ public class TelegramBotListener {
         GetMeResponse response = bot.execute(new GetMe());
         if (!response.isOk()) {
             log.atError()
-                    .addKeyValue("code", response.errorCode())
-                    .addKeyValue("response", response.description())
+                    .addKeyValue("response.code", response.errorCode())
+                    .addKeyValue("response.message", response.description())
                     .log("Cannot reach Telegram API");
             throw new IllegalStateException("Cannot reach Telegram API");
         }
@@ -60,6 +60,7 @@ public class TelegramBotListener {
                                     invocation.delegate().prefix()
                                             + invocation.delegate().name())
                             .addKeyValue("body", invocation.body())
+                            .addKeyValue("command_class", invocation.delegate()::getClass)
                             .log("Command invocation");
                 });
             }
