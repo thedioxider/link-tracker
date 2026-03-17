@@ -53,15 +53,15 @@ public class TelegramBotListener {
                 if (message == null || message.text() == null || message.text().isBlank()) continue;
                 String text = message.text();
                 commandRegistry.parseString(text).ifPresent(invocation -> {
-                    invocation.handle(message);
                     log.atInfo()
-                            .addKeyValue(
-                                    "command",
-                                    invocation.delegate().prefix()
-                                            + invocation.delegate().name())
-                            .addKeyValue("body", invocation.body())
-                            .addKeyValue("command_class", invocation.delegate()::getClass)
-                            .log("Command invocation");
+                        .addKeyValue(
+                            "command",
+                            invocation.delegate().prefix()
+                                + invocation.delegate().name())
+                        .addKeyValue("body", invocation.body())
+                        .addKeyValue("command_class", invocation.delegate()::getClass)
+                        .log("Command invocation");
+                    invocation.handle(message);
                 });
             }
             return UpdatesListener.CONFIRMED_UPDATES_ALL;
