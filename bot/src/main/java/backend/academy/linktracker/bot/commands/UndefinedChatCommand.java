@@ -29,5 +29,12 @@ public class UndefinedChatCommand implements ChatCommand {
     }
 
     @Override
-    public void handle(String body, @NonNull Message message) {}
+    public void handle(String body, @NonNull Message message) {
+        long chatId = message.chat().id();
+        messageSender.send(new SendMessage(chatId, """
+            ⚠️ Неизвестная команда: <code>%s%s</code>
+
+            Список доступных команд: /help
+            """.formatted(prefix(), name())).parseMode(ParseMode.HTML));
+    }
 }
