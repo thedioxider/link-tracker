@@ -1,6 +1,7 @@
 package backend.academy.linktracker.bot.commands;
 
 import backend.academy.linktracker.bot.properties.TelegramProperties;
+import com.pengrad.telegrambot.TelegramBot;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +11,6 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import com.pengrad.telegrambot.TelegramBot;
 import lombok.Getter;
 import org.springframework.stereotype.Component;
 
@@ -20,13 +20,15 @@ public class ChatCommandRegistry {
     private final Map<String, ChatCommand> commands;
 
     private final TelegramBot bot;
+    private final TelegramProperties telegramProperties;
 
     private final Set<String> prefixes = new HashSet<>();
-    private final List<Pattern> commandPatterns;
+    private List<Pattern> commandPatterns;
 
     ChatCommandRegistry(
             List<ChatCommand> chatCommands, TelegramProperties telegramProperties, TelegramBot telegramBot) {
         this.bot = telegramBot;
+        this.telegramProperties = telegramProperties;
         this.commands = chatCommands.stream()
                 .peek(command -> {
                     if (command.name() == null || command.name().isBlank())
@@ -36,7 +38,10 @@ public class ChatCommandRegistry {
                 .collect(Collectors.toMap(ChatCommand::name, Function.identity(), (a, b) -> {
                     throw new IllegalStateException("Duplicate delegate: " + a.name());
                 }));
+        this.updateCommandPatterns();
+    }
 
+    public void updateCommandPatterns() {
         this.commandPatterns = prefixes.stream()
                 .peek(prefix -> {
                     if (prefix == null || prefix.isBlank())
@@ -45,7 +50,10 @@ public class ChatCommandRegistry {
                 // Matches: {prefix}{name}[@{bot}][ {body}]
                 // e.g., "/start", "/help@MyBot", "/track@MyBot https://github.com/..."
                 .map(prefix -> Pattern.compile("^" + prefix + "(?<name>[\\w-_]+)(?:@(?<bot>"
-                        + (!telegramProperties.getBotName().isEmpty() ? telegramProperties.getBotName() : "[\\w-_]+")
+                        + (telegramProperties.getBotUsername() != null
+                                        && telegramProperties.getBotUsername().isEmpty()
+                                ? telegramProperties.getBotUsername()
+                                : "[\\w-_]+")
                         + "))?(?:\\s(?<body>.*))?$"))
                 .toList();
     }
