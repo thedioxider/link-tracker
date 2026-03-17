@@ -5,19 +5,16 @@ import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.Update;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class TelegramBotListener {
     private final TelegramBot telegramBot;
     private final ChatCommandRegistry commandRegistry;
-
-    TelegramBotListener(TelegramBot telegramBot, ChatCommandRegistry commandRegistry) {
-        this.telegramBot = telegramBot;
-        this.commandRegistry = commandRegistry;
-    }
 
     @EventListener(ApplicationReadyEvent.class)
     void listenCommands() {

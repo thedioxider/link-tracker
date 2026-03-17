@@ -10,6 +10,7 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import com.pengrad.telegrambot.TelegramBot;
 import lombok.Getter;
 import org.springframework.stereotype.Component;
 
@@ -18,10 +19,14 @@ public class ChatCommandRegistry {
     @Getter
     private final Map<String, ChatCommand> commands;
 
+    private final TelegramBot bot;
+
     private final Set<String> prefixes = new HashSet<>();
     private final List<Pattern> commandPatterns;
 
-    ChatCommandRegistry(List<ChatCommand> chatCommands, TelegramProperties telegramProperties) {
+    ChatCommandRegistry(
+            List<ChatCommand> chatCommands, TelegramProperties telegramProperties, TelegramBot telegramBot) {
+        this.bot = telegramBot;
         this.commands = chatCommands.stream()
                 .peek(command -> {
                     if (command.name() == null || command.name().isBlank())
@@ -52,7 +57,7 @@ public class ChatCommandRegistry {
             if (!matcher.find()) continue;
             String name = matcher.group("name");
             String body = matcher.group("body");
-            ChatCommand command = commands.getOrDefault(name, new UndefinedChatCommand(name));
+            ChatCommand command = commands.getOrDefault(name, new UndefinedChatCommand(name, bot));
             return Optional.of(new ChatCommandInvocation(command, body));
         }
         return Optional.empty();
