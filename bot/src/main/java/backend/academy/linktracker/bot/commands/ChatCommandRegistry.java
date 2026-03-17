@@ -46,7 +46,7 @@ public class ChatCommandRegistry {
     }
 
     // TODO: cover this with tests
-    Optional<ChatCommandInvocation> parseString(String s) {
+    public Optional<ChatCommandInvocation> parseString(String s) {
         for (Pattern pattern : commandPatterns) {
             Matcher matcher = pattern.matcher(s);
             if (!matcher.find()) continue;
