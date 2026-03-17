@@ -27,6 +27,8 @@ public class TelegramProperties {
     @NotEmpty
     private String token;
 
+    private String botName;
+
     @DurationUnit(ChronoUnit.MILLIS)
     private Duration updateListenerSleep = Duration.ofSeconds(1);
 

@@ -5,8 +5,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class StartChatCommand implements ChatCommand {
     @Override
-    public String command() {
-        return "/start";
+    public String name() {
+        return "start";
     }
 
     @Override
