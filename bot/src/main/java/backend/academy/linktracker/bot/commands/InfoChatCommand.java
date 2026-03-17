@@ -29,7 +29,7 @@ public class InfoChatCommand implements ChatCommand {
     public void handle(String body, @NonNull Message message) {
         long chatId = message.chat().id();
         messageSender.send(new SendMessage(chatId, """
-            Made by <a href="https://t.me/diomentia">Demetrius</a> with <b>&lt;3</b>
+            🕊️ ~ Made by <a href="https://t.me/diomentia">Demetrius</a> with <b>&lt;3</b>
             """).parseMode(ParseMode.HTML));
     }
 }
