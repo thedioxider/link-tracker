@@ -24,7 +24,7 @@ public class ChatCommandRegistry {
     private final Set<String> prefixes = new HashSet<>();
     private List<Pattern> commandPatterns;
 
-    ChatCommandRegistry(
+    public ChatCommandRegistry(
             List<ChatCommand> chatCommands,
             TelegramProperties telegramProperties,
             UndefinedChatCommandFactory undefinedChatCommandFactory) {
@@ -59,7 +59,6 @@ public class ChatCommandRegistry {
                 .toList();
     }
 
-    // TODO: cover this with tests
     public Optional<ChatCommandInvocation> parseString(String s) {
         for (Pattern pattern : commandPatterns) {
             Matcher matcher = pattern.matcher(s);
