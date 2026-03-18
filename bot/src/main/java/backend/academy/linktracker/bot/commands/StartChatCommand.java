@@ -27,7 +27,7 @@ public class StartChatCommand implements ChatCommand {
     public void handle(String body, @NonNull Message message) {
         long chatId = message.chat().id();
         loggedBot.sendMessage(new SendMessage(chatId, """
-            ~ Добро пожаловать!
+            <b>~ Добро пожаловать!</b>
             <i>Скоро здесь будет что-то интересное 👀</i>
 
             Список команд: /help

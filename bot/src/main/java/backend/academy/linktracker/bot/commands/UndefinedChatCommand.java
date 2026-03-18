@@ -32,7 +32,7 @@ public class UndefinedChatCommand implements ChatCommand {
     public void handle(String body, @NonNull Message message) {
         long chatId = message.chat().id();
         loggedBot.sendMessage(new SendMessage(chatId, """
-            ⚠️ Неизвестная команда: <code>%s%s</code>
+            <b>⚠️ Неизвестная команда:</b> <code>%s%s</code>
 
             Список доступных команд: /help
             """.formatted(prefix(), name())).parseMode(ParseMode.HTML));

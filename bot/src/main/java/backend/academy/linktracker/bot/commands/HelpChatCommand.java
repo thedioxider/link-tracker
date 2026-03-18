@@ -34,7 +34,7 @@ public class HelpChatCommand implements ChatCommand {
                         "<b>%s%s</b>\n    ~ %s".formatted(command.prefix(), command.name(), command.description()))
                 .collect(Collectors.joining("\n"));
         loggedBot.sendMessage(new SendMessage(chatId, """
-            🧭 Доступные команды:
+            <b>🧭 Доступные команды:</b>
             %s
             """.formatted(commandList)).parseMode(ParseMode.HTML));
     }
