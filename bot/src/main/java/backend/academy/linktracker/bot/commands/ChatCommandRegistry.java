@@ -52,7 +52,7 @@ public final class ChatCommandRegistry {
                 // e.g., "/start", "/help@MyBot", "/track@MyBot https://github.com/..."
                 .map(prefix -> Pattern.compile("^" + prefix + "(?<name>[\\w-_]+)(?:@(?<bot>"
                         + (telegramProperties.getBotUsername() != null
-                                        && telegramProperties.getBotUsername().isEmpty()
+                                        && !telegramProperties.getBotUsername().isEmpty()
                                 ? telegramProperties.getBotUsername()
                                 : "[\\w-_]+")
                         + "))?(?:\\s(?<body>.*))?$"))
