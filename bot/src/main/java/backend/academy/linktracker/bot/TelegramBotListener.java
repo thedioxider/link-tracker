@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot;
 
+import backend.academy.linktracker.bot.commands.ChatCommand;
 import backend.academy.linktracker.bot.commands.ChatCommandRegistry;
 import backend.academy.linktracker.bot.properties.TelegramProperties;
 import com.pengrad.telegrambot.TelegramBot;
@@ -51,7 +52,8 @@ public class TelegramBotListener {
     @Order(2)
     void setMyCommands() {
         loggedBot.setMyCommands(new SetMyCommands(commandRegistry.getCommands().values().stream()
-                .map(command -> new BotCommand(command.prefix() + command.name(), command.description()))
+                .filter(command -> Objects.equals(command.prefix(), "/"))
+                .map(command -> new BotCommand(command.name(), command.description()))
                 .toArray(BotCommand[]::new)));
     }
 
