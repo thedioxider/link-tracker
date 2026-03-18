@@ -6,7 +6,7 @@ import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.SendMessage;
 import org.jspecify.annotations.NonNull;
 
-public class UndefinedChatCommand implements ChatCommand {
+public final class UndefinedChatCommand implements ChatCommand {
     private final String name;
     private final TelegramLoggedBot loggedBot;
 

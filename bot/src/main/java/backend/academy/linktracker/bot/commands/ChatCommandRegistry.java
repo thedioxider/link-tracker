@@ -14,7 +14,7 @@ import lombok.Getter;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ChatCommandRegistry {
+public final class ChatCommandRegistry {
     @Getter
     private final Map<String, ChatCommand> commands;
 
@@ -62,11 +62,12 @@ public class ChatCommandRegistry {
     public Optional<ChatCommandInvocation> parseString(String s) {
         for (Pattern pattern : commandPatterns) {
             Matcher matcher = pattern.matcher(s);
-            if (!matcher.find()) continue;
-            String name = matcher.group("name");
-            String body = matcher.group("body");
-            ChatCommand command = commands.getOrDefault(name, undefinedChatCommandFactory.produce(name));
-            return Optional.of(new ChatCommandInvocation(command, body));
+            if (matcher.find()) {
+                String name = matcher.group("name");
+                String body = matcher.group("body");
+                ChatCommand command = commands.getOrDefault(name, undefinedChatCommandFactory.produce(name));
+                return Optional.of(new ChatCommandInvocation(command, body));
+            }
         }
         return Optional.empty();
     }
