@@ -10,6 +10,7 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import com.pengrad.telegrambot.TelegramBot;
 import lombok.Getter;
 import org.springframework.stereotype.Component;
 
@@ -34,8 +35,8 @@ public class ChatCommandRegistry {
                 .peek(command -> {
                     if (command.name() == null || command.name().isBlank())
                         throw new IllegalStateException("Empty delegate is illegal");
+                    prefixes.add(command.prefix());
                 })
-                .peek(command -> prefixes.add(command.prefix()))
                 .collect(Collectors.toMap(ChatCommand::name, Function.identity(), (a, b) -> {
                     throw new IllegalStateException("Duplicate delegate: " + a.name());
                 }));
