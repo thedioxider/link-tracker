@@ -8,7 +8,7 @@ spring:
 logging:
   structured:
     format:
-      console: logstash
+      console: ecs
 
 app:
   telegram:
