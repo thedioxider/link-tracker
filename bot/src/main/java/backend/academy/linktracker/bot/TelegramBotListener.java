@@ -1,6 +1,5 @@
 package backend.academy.linktracker.bot;
 
-import backend.academy.linktracker.bot.commands.ChatCommand;
 import backend.academy.linktracker.bot.commands.ChatCommandRegistry;
 import backend.academy.linktracker.bot.properties.TelegramProperties;
 import com.pengrad.telegrambot.TelegramBot;
