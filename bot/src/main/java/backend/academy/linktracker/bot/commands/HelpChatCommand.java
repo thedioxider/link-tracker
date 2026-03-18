@@ -7,14 +7,16 @@ import com.pengrad.telegrambot.request.SendMessage;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
 public class HelpChatCommand implements ChatCommand {
     private final TelegramLoggedBot loggedBot;
-    private final ApplicationContext context;
+    private final ObjectProvider<ChatCommandRegistry> commandRegistry;
 
     @Override
     public String name() {
@@ -29,7 +31,7 @@ public class HelpChatCommand implements ChatCommand {
     @Override
     public void handle(String body, @NonNull Message message) {
         long chatId = message.chat().id();
-        String commandList = context.getBeansOfType(ChatCommand.class).values().stream()
+        String commandList = commandRegistry.getObject().getCommands().values().stream()
                 .map(command ->
                         "<b>%s%s</b>\n    ~ %s".formatted(command.prefix(), command.name(), command.description()))
                 .collect(Collectors.joining("\n"));
