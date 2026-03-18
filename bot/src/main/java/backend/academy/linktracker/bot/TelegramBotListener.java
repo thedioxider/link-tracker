@@ -4,10 +4,12 @@ import backend.academy.linktracker.bot.commands.ChatCommandRegistry;
 import backend.academy.linktracker.bot.properties.TelegramProperties;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
+import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.model.User;
 import com.pengrad.telegrambot.request.GetMe;
+import com.pengrad.telegrambot.request.SetMyCommands;
 import com.pengrad.telegrambot.response.GetMeResponse;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class TelegramBotListener {
     private final TelegramBot bot;
+    private final TelegramLoggedBot loggedBot;
     private final TelegramProperties telegramProperties;
     private final ChatCommandRegistry commandRegistry;
 
@@ -46,6 +49,14 @@ public class TelegramBotListener {
 
     @EventListener(ApplicationReadyEvent.class)
     @Order(2)
+    void setMyCommands() {
+        loggedBot.setMyCommands(new SetMyCommands(commandRegistry.getCommands().values().stream()
+                .map(command -> new BotCommand(command.prefix() + command.name(), command.description()))
+                .toArray(BotCommand[]::new)));
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    @Order(3)
     void listenUpdates() {
         bot.setUpdatesListener(updates -> {
             for (Update update : updates) {

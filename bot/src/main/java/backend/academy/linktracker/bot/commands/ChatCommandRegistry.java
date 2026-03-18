@@ -10,7 +10,6 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import com.pengrad.telegrambot.TelegramBot;
 import lombok.Getter;
 import org.springframework.stereotype.Component;
 
