@@ -1,4 +1,7 @@
-# Package Files #
+### Secrets ###
+.env
+
+### Package Files ###
 *.jar
 *.war
 *.ear

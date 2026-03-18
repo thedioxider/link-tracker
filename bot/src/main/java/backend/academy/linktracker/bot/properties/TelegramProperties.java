@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.properties;
 
+import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotEmpty;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
@@ -26,6 +27,9 @@ public class TelegramProperties {
 
     @NotEmpty
     private String token;
+
+    @Nullable
+    private String botUsername;
 
     @DurationUnit(ChronoUnit.MILLIS)
     private Duration updateListenerSleep = Duration.ofSeconds(1);
