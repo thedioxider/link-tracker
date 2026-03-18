@@ -118,8 +118,6 @@ class ChatCommandRegistryParserTest implements WithAssertions {
 
         assertThat(invocationOptional.isPresent()).isTrue();
         ChatCommandInvocation commandInvocation = invocationOptional.get();
-        // how??
-        // assertThat(commandInvocation.delegate()).isInstanceOf()
         assertThat(commandInvocation.delegate().prefix()).isEqualTo("#!");
         assertThat(commandInvocation.delegate().name()).isEqualTo("shebang");
     }
