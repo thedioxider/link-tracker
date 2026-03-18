@@ -1,7 +1,6 @@
 package backend.academy.linktracker.bot.commands;
 
 import backend.academy.linktracker.bot.properties.TelegramProperties;
-import com.pengrad.telegrambot.TelegramBot;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
