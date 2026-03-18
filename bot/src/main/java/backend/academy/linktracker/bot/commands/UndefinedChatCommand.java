@@ -1,6 +1,6 @@
 package backend.academy.linktracker.bot.commands;
 
-import backend.academy.linktracker.bot.TelegramMessageSender;
+import backend.academy.linktracker.bot.TelegramLoggedBot;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.SendMessage;
@@ -8,14 +8,14 @@ import org.jspecify.annotations.NonNull;
 
 public class UndefinedChatCommand implements ChatCommand {
     private final String name;
-    private final TelegramMessageSender messageSender;
+    private final TelegramLoggedBot loggedBot;
 
-    UndefinedChatCommand(String name, TelegramMessageSender messageSender) throws IllegalArgumentException {
+    UndefinedChatCommand(String name, TelegramLoggedBot loggedBot) throws IllegalArgumentException {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Empty command name");
         }
         this.name = name;
-        this.messageSender = messageSender;
+        this.loggedBot = loggedBot;
     }
 
     @Override
@@ -31,7 +31,7 @@ public class UndefinedChatCommand implements ChatCommand {
     @Override
     public void handle(String body, @NonNull Message message) {
         long chatId = message.chat().id();
-        messageSender.send(new SendMessage(chatId, """
+        loggedBot.sendMessage(new SendMessage(chatId, """
             ⚠️ Неизвестная команда: <code>%s%s</code>
 
             Список доступных команд: /help

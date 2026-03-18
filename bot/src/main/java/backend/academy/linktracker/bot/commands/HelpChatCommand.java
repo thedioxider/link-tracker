@@ -1,6 +1,6 @@
 package backend.academy.linktracker.bot.commands;
 
-import backend.academy.linktracker.bot.TelegramMessageSender;
+import backend.academy.linktracker.bot.TelegramLoggedBot;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.SendMessage;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class HelpChatCommand implements ChatCommand {
-    private final TelegramMessageSender messageSender;
+    private final TelegramLoggedBot loggedBot;
     private final ApplicationContext context;
 
     @Override
@@ -33,7 +33,7 @@ public class HelpChatCommand implements ChatCommand {
                 .map(command ->
                         "<b>%s%s</b>\n    ~ %s".formatted(command.prefix(), command.name(), command.description()))
                 .collect(Collectors.joining("\n"));
-        messageSender.send(new SendMessage(chatId, """
+        loggedBot.sendMessage(new SendMessage(chatId, """
             🧭 Доступные команды:
             %s
             """.formatted(commandList)).parseMode(ParseMode.HTML));

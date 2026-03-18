@@ -1,6 +1,6 @@
 package backend.academy.linktracker.bot.commands;
 
-import backend.academy.linktracker.bot.TelegramMessageSender;
+import backend.academy.linktracker.bot.TelegramLoggedBot;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.SendMessage;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class InfoChatCommand implements ChatCommand {
-    private final TelegramMessageSender messageSender;
+    private final TelegramLoggedBot loggedBot;
 
     @Override
     public String name() {
@@ -28,7 +28,7 @@ public class InfoChatCommand implements ChatCommand {
     @Override
     public void handle(String body, @NonNull Message message) {
         long chatId = message.chat().id();
-        messageSender.send(new SendMessage(chatId, """
+        loggedBot.sendMessage(new SendMessage(chatId, """
             🕊️ ~ Made by <a href="https://t.me/diomentia">Demetrius</a> with <b>&lt;3</b>
             """).parseMode(ParseMode.HTML));
     }

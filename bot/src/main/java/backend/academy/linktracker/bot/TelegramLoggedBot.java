@@ -10,10 +10,10 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class TelegramMessageSender {
+public class TelegramLoggedBot {
     private final TelegramBot bot;
 
-    public boolean send(SendMessage request) {
+    public boolean sendMessage(SendMessage request) {
         SendResponse response = bot.execute(request);
         if (response.isOk()) {
             log.atInfo()
