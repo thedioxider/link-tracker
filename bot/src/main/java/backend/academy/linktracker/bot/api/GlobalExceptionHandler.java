@@ -21,7 +21,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidation(MethodArgumentNotValidException e) {
-        log.atError().setCause(e).log(e.getMessage());
+        log.atWarn().log(e.getMessage());
         return ResponseEntity.badRequest()
                 .body(new ApiErrorResponse(
                         HttpStatus.BAD_REQUEST.toString(),
