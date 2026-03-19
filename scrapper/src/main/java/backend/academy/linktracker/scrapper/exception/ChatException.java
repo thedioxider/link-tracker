@@ -2,7 +2,8 @@ package backend.academy.linktracker.scrapper.exception;
 
 import lombok.Getter;
 
-public class ChatException extends RuntimeException {
+public abstract sealed class ChatException extends RuntimeException
+        permits ChatAlreadyExistsException, ChatNotFoundException {
     @Getter
     private final long chatId;
 

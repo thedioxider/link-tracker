@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.exception;
 
-public class ChatAlreadyExistsException extends ChatException {
+public final class ChatAlreadyExistsException extends ChatException {
     public ChatAlreadyExistsException(long chatId) {
         super(chatId, "Chat already exists");
     }

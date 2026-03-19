@@ -2,7 +2,8 @@ package backend.academy.linktracker.scrapper.exception;
 
 import lombok.Getter;
 
-public class LinkException extends RuntimeException {
+public abstract sealed class LinkException extends RuntimeException
+        permits LinkAlreadyTrackedException, LinkNotTrackedException {
     @Getter
     private final String url;
 
