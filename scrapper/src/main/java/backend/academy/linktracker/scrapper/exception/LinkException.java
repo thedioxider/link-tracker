@@ -5,14 +5,14 @@ import lombok.Getter;
 
 public class LinkException extends RuntimeException {
     @Getter
-    private final URI link;
+    private final URI url;
 
     @Getter
     private final long chatId;
 
-    public LinkException(long chatId, URI link, String message) {
+    public LinkException(long chatId, URI url, String message) {
         super(message);
         this.chatId = chatId;
-        this.link = link;
+        this.url = url;
     }
 }

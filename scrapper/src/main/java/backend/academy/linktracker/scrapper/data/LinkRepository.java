@@ -8,10 +8,14 @@ import java.net.URI;
 import java.util.List;
 
 public interface LinkRepository {
-    Link track(long chatId, URI link, List<String> tags, List<String> filters)
-            throws LinkAlreadyTrackedException, ChatNotFoundException;
+    boolean checkIfTracked(long chatId, URI url) throws ChatNotFoundException;
 
-    Link untrack(long chatId, URI link) throws LinkNotTrackedException, ChatNotFoundException;
+    Link findTracked(long chatId, URI url) throws ChatNotFoundException, LinkNotTrackedException;
 
     List<Link> findAllTracked(long chatId) throws ChatNotFoundException;
+
+    Link track(long chatId, URI url, List<String> tags, List<String> filters)
+            throws LinkAlreadyTrackedException, ChatNotFoundException;
+
+    Link untrack(long chatId, URI url) throws LinkNotTrackedException, ChatNotFoundException;
 }
