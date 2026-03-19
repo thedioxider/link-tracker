@@ -1,9 +1,7 @@
 package backend.academy.linktracker.scrapper.exception;
 
-import java.net.URI;
-
 public class LinkNotTrackedException extends LinkException {
-    public LinkNotTrackedException(long chatId, URI url) {
+    public LinkNotTrackedException(long chatId, String url) {
         super(chatId, url, "Link is not tracked for this chat");
     }
 }

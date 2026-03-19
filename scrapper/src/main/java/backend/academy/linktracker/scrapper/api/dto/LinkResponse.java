@@ -1,7 +1,7 @@
 package backend.academy.linktracker.scrapper.api.dto;
 
-import jakarta.validation.constraints.NotNull;
-import java.net.URI;
+import jakarta.validation.constraints.NotBlank;
 import java.util.List;
+import org.hibernate.validator.constraints.URL;
 
-public record LinkResponse(long id, @NotNull URI url, List<String> tags, List<String> filters) {}
+public record LinkResponse(long id, @NotBlank @URL String url, List<String> tags, List<String> filters) {}

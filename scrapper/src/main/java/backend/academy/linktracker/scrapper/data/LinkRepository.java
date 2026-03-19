@@ -4,18 +4,17 @@ import backend.academy.linktracker.scrapper.data.model.Link;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.scrapper.exception.LinkNotTrackedException;
-import java.net.URI;
 import java.util.List;
 
 public interface LinkRepository {
-    boolean checkIfTracked(long chatId, URI url) throws ChatNotFoundException;
+    boolean checkIfTracked(long chatId, String url) throws ChatNotFoundException;
 
-    Link findTracked(long chatId, URI url) throws ChatNotFoundException, LinkNotTrackedException;
+    Link findTracked(long chatId, String url) throws ChatNotFoundException, LinkNotTrackedException;
 
     List<Link> findAllTracked(long chatId) throws ChatNotFoundException;
 
-    Link track(long chatId, URI url, List<String> tags, List<String> filters)
+    Link track(long chatId, String url, List<String> tags, List<String> filters)
             throws LinkAlreadyTrackedException, ChatNotFoundException;
 
-    Link untrack(long chatId, URI url) throws LinkNotTrackedException, ChatNotFoundException;
+    Link untrack(long chatId, String url) throws LinkNotTrackedException, ChatNotFoundException;
 }

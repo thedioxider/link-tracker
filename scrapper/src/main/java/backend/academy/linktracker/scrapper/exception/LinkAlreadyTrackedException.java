@@ -1,9 +1,7 @@
 package backend.academy.linktracker.scrapper.exception;
 
-import java.net.URI;
-
 public class LinkAlreadyTrackedException extends LinkException {
-    public LinkAlreadyTrackedException(long chatId, URI url) {
+    public LinkAlreadyTrackedException(long chatId, String url) {
         super(chatId, url, "Link is already tracked for this chat");
     }
 }

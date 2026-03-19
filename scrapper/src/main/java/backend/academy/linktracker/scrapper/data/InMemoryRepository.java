@@ -5,7 +5,6 @@ import backend.academy.linktracker.scrapper.exception.ChatAlreadyExistsException
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.scrapper.exception.LinkNotTrackedException;
-import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,6 +21,11 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
     private final AtomicLong linkIdGenerator = new AtomicLong(0);
 
     @Override
+    public boolean exists(long chatId) {
+        return chats.containsKey(chatId);
+    }
+
+    @Override
     public void register(long chatId) throws ChatAlreadyExistsException {
         if (chats.putIfAbsent(chatId, ConcurrentHashMap.newKeySet()) != null) {
             throw new ChatAlreadyExistsException(chatId);
@@ -35,11 +39,6 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
         }
     }
 
-    @Override
-    public boolean exists(long chatId) {
-        return chats.containsKey(chatId);
-    }
-
     protected Set<Link> getTrackedSet(long chatId) throws ChatNotFoundException {
         Set<Link> trackedLinks = chats.get(chatId);
         if (trackedLinks == null) {
@@ -48,20 +47,18 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
         return trackedLinks;
     }
 
-    protected Optional<Link> getTrackedOptional(long chatId, URI url) throws ChatNotFoundException {
+    protected Optional<Link> getTrackedOptional(long chatId, String url) throws ChatNotFoundException {
         Set<Link> trackedLinks = getTrackedSet(chatId);
-        return trackedLinks.stream()
-                .filter(link -> link.url().normalize().equals(url.normalize()))
-                .findAny();
+        return trackedLinks.stream().filter(link -> link.url().equals(url)).findAny();
     }
 
     @Override
-    public boolean checkIfTracked(long chatId, URI url) throws ChatNotFoundException {
+    public boolean checkIfTracked(long chatId, String url) throws ChatNotFoundException {
         return getTrackedOptional(chatId, url).isPresent();
     }
 
     @Override
-    public Link findTracked(long chatId, URI url) throws ChatNotFoundException, LinkNotTrackedException {
+    public Link findTracked(long chatId, String url) throws ChatNotFoundException, LinkNotTrackedException {
         Optional<Link> link = getTrackedOptional(chatId, url);
         if (link.isEmpty()) {
             throw new LinkNotTrackedException(chatId, url);
@@ -75,19 +72,19 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
     }
 
     @Override
-    public Link track(long chatId, URI url, List<String> tags, List<String> filters)
+    public Link track(long chatId, String url, List<String> tags, List<String> filters)
             throws LinkAlreadyTrackedException, ChatNotFoundException {
         if (checkIfTracked(chatId, url)) {
             throw new LinkAlreadyTrackedException(chatId, url);
         }
         Set<Link> trackedLinks = getTrackedSet(chatId);
-        Link link = new Link(linkIdGenerator.getAndIncrement(), url.normalize(), tags, filters);
+        Link link = new Link(linkIdGenerator.getAndIncrement(), url, tags, filters);
         trackedLinks.add(link);
         return link;
     }
 
     @Override
-    public Link untrack(long chatId, URI url) throws LinkNotTrackedException, ChatNotFoundException {
+    public Link untrack(long chatId, String url) throws LinkNotTrackedException, ChatNotFoundException {
         Set<Link> trackedLinks = getTrackedSet(chatId);
         Link untrackedLink = findTracked(chatId, url);
         if (!trackedLinks.remove(untrackedLink)) {
