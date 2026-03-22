@@ -1,0 +1,24 @@
+package backend.academy.linktracker.scrapper.data.model;
+
+import java.net.URI;
+import java.util.Optional;
+
+public sealed interface ParsedLink permits GitHubLink, StackOverflowLink {
+    static Optional<ParsedLink> parse(URI url) {
+        if ("github.com".equalsIgnoreCase(url.getHost())) {
+            return GitHubLink.parse(url).map(link -> (ParsedLink) link);
+        } else if ("stackoverflow.com".equalsIgnoreCase(url.getHost())) {
+            return StackOverflowLink.parse(url).map(link -> (ParsedLink) link);
+        }
+        return Optional.empty();
+    }
+
+    static Optional<ParsedLink> parse(String rawUrl) {
+        try {
+            URI url = URI.create(rawUrl);
+            return parse(url);
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+}
