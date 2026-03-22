@@ -5,6 +5,8 @@ import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.scrapper.exception.LinkNotTrackedException;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public interface LinkRepository {
     boolean checkIfTracked(long chatId, String url) throws ChatNotFoundException;
@@ -17,4 +19,6 @@ public interface LinkRepository {
             throws LinkAlreadyTrackedException, ChatNotFoundException;
 
     Link untrack(long chatId, String url) throws LinkNotTrackedException, ChatNotFoundException;
+
+    Map<String, Set<Long>> findTrackedUrlsWithChats();
 }

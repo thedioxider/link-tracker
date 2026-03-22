@@ -11,13 +11,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 
 @Repository
 @Primary
 public class InMemoryRepository implements ChatRepository, LinkRepository {
-    private final Map<Long, Set<Link>> chats = new ConcurrentHashMap<>();
+    private final Map<Long, Map<String, Link>> chats = new ConcurrentHashMap<>();
     private final AtomicLong linkIdGenerator = new AtomicLong(0);
 
     @Override
@@ -27,7 +28,7 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
 
     @Override
     public void register(long chatId) throws ChatAlreadyExistsException {
-        if (chats.putIfAbsent(chatId, ConcurrentHashMap.newKeySet()) != null) {
+        if (chats.putIfAbsent(chatId, new ConcurrentHashMap<>()) != null) {
             throw new ChatAlreadyExistsException(chatId);
         }
     }
@@ -39,8 +40,8 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
         }
     }
 
-    protected Set<Link> getTrackedSet(long chatId) throws ChatNotFoundException {
-        Set<Link> trackedLinks = chats.get(chatId);
+    protected Map<String, Link> getTrackedMap(long chatId) throws ChatNotFoundException {
+        Map<String, Link> trackedLinks = chats.get(chatId);
         if (trackedLinks == null) {
             throw new ChatNotFoundException(chatId);
         }
@@ -48,8 +49,8 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
     }
 
     protected Optional<Link> getTrackedOptional(long chatId, String url) throws ChatNotFoundException {
-        Set<Link> trackedLinks = getTrackedSet(chatId);
-        return trackedLinks.stream().filter(link -> link.url().equals(url)).findAny();
+        Map<String, Link> trackedLinks = getTrackedMap(chatId);
+        return Optional.ofNullable(trackedLinks.get(url));
     }
 
     @Override
@@ -68,28 +69,35 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
 
     @Override
     public List<Link> findAllTracked(long chatId) throws ChatNotFoundException {
-        return getTrackedSet(chatId).stream().toList();
+        return getTrackedMap(chatId).values().stream().toList();
     }
 
     @Override
     public Link track(long chatId, String url, List<String> tags, List<String> filters)
             throws LinkAlreadyTrackedException, ChatNotFoundException {
-        if (checkIfTracked(chatId, url)) {
+        Map<String, Link> trackedLinks = getTrackedMap(chatId);
+        Link link = new Link(linkIdGenerator.getAndIncrement(), url, tags, filters);
+        if (trackedLinks.putIfAbsent(url, link) != null) {
             throw new LinkAlreadyTrackedException(chatId, url);
         }
-        Set<Link> trackedLinks = getTrackedSet(chatId);
-        Link link = new Link(linkIdGenerator.getAndIncrement(), url, tags, filters);
-        trackedLinks.add(link);
         return link;
     }
 
     @Override
     public Link untrack(long chatId, String url) throws LinkNotTrackedException, ChatNotFoundException {
-        Set<Link> trackedLinks = getTrackedSet(chatId);
-        Link untrackedLink = findTracked(chatId, url);
-        if (!trackedLinks.remove(untrackedLink)) {
+        Map<String, Link> trackedLinks = getTrackedMap(chatId);
+        Link untrackedLink = trackedLinks.remove(url);
+        if (untrackedLink == null) {
             throw new LinkNotTrackedException(chatId, url);
         }
         return untrackedLink;
+    }
+
+    @Override
+    public Map<String, Set<Long>> findTrackedUrlsWithChats() {
+        return chats.entrySet().stream()
+                .flatMap(e -> e.getValue().keySet().stream().map(link -> Map.entry(link, e.getKey())))
+                .collect(Collectors.groupingBy(
+                        Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
     }
 }
