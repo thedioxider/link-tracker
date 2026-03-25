@@ -1,7 +1,9 @@
 package backend.academy.linktracker.scrapper.client;
 
+import backend.academy.linktracker.scrapper.exception.BotUpdateError;
 import backend.academy.linktracker.scrapper.exception.GitHubFetchError;
 import backend.academy.linktracker.scrapper.exception.StackOverflowFetchError;
+import backend.academy.linktracker.scrapper.properties.BotProperties;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import java.net.http.HttpClient;
@@ -98,5 +100,21 @@ public class ClientConfig {
                 .defaultUriVariables(Map.of("site", "stackoverflow", "key", stackoverflowProperties.key()))
                 .build();
         return createClient(restClient, StackOverflowClient.class);
+    }
+
+    @Bean
+    BotClient botClient(BotProperties botProperties) {
+        RestClient restClient = baseClientBuilder(botProperties.baseUrl(), (_, _) -> {})
+                .defaultStatusHandler(HttpStatusCode::isError, ((request, response) -> {
+                    var botUpdateError = new BotUpdateError();
+                    log.atError()
+                            .addKeyValue(
+                                    "response.code", response.getStatusCode().toString())
+                            .addKeyValue("response.message", response.getStatusText())
+                            .log(botUpdateError.getMessage());
+                    throw botUpdateError;
+                }))
+                .build();
+        return createClient(restClient, BotClient.class);
     }
 }
