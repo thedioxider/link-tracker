@@ -1,8 +1,10 @@
 package backend.academy.linktracker.bot.commands.states;
 
+import backend.academy.linktracker.bot.commands.CancelChatCommand;
 import backend.academy.linktracker.bot.commands.ChatCommand;
 import backend.academy.linktracker.bot.commands.ChatCommandRegistry;
 import backend.academy.linktracker.bot.commands.StatelessChatCommand;
+import backend.academy.linktracker.bot.commands.SubmitChatCommand;
 import backend.academy.linktracker.bot.commands.TrackChatCommand;
 import com.pengrad.telegrambot.model.Message;
 import java.util.Optional;
@@ -16,6 +18,7 @@ public final class DefaultChatStateHandler implements ChatStateHandler {
 
     @Override
     public void handleMessage(Message message) {
+        // TODO: register new chats
         Optional<ChatCommand> command = context.commandRegistry().parseString(message.text());
         if (command.isEmpty()) return;
         log.atInfo()
@@ -27,8 +30,9 @@ public final class DefaultChatStateHandler implements ChatStateHandler {
         switch (command.get()) {
             case StatelessChatCommand stateless -> stateless.handle(message);
             case TrackChatCommand track -> {
-                context.stateRepository().setChatState(message.chat().id(), new TrackStateHandler(context));
+                context.stateRepository().setChatState(message.chat().id(), new TrackStateHandler(context, message));
             }
+            case CancelChatCommand _, SubmitChatCommand _ -> {}
         }
     }
 }
