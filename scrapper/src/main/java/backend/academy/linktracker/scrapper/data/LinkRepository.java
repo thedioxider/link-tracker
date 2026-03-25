@@ -4,8 +4,10 @@ import backend.academy.linktracker.scrapper.data.model.Link;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.scrapper.exception.LinkNotTrackedException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 public interface LinkRepository {
@@ -21,4 +23,8 @@ public interface LinkRepository {
     Link untrack(long chatId, String url) throws LinkNotTrackedException, ChatNotFoundException;
 
     Map<String, Set<Long>> findTrackedUrlsWithChats();
+
+    Optional<Instant> getUrlLastChecked(String url);
+
+    void setUrlLastChecked(String url, Instant time);
 }

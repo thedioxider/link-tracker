@@ -5,6 +5,7 @@ import backend.academy.linktracker.scrapper.exception.ChatAlreadyExistsException
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.scrapper.exception.LinkNotTrackedException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Repository;
 @Primary
 public class InMemoryRepository implements ChatRepository, LinkRepository {
     private final Map<Long, Map<String, Link>> chats = new ConcurrentHashMap<>();
+    private final Map<String, Instant> urlLastUpdated = new ConcurrentHashMap<>();
     private final AtomicLong linkIdGenerator = new AtomicLong(0);
 
     @Override
@@ -99,5 +101,15 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
                 .flatMap(e -> e.getValue().keySet().stream().map(link -> Map.entry(link, e.getKey())))
                 .collect(Collectors.groupingBy(
                         Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
+    }
+
+    @Override
+    public Optional<Instant> getUrlLastChecked(String url) {
+        return Optional.ofNullable(urlLastUpdated.get(url));
+    }
+
+    @Override
+    public void setUrlLastChecked(String url, Instant time) {
+        urlLastUpdated.put(url, time);
     }
 }
