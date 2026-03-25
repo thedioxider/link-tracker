@@ -22,9 +22,11 @@ public interface LinkRepository {
 
     Link untrack(long chatId, String url) throws LinkNotTrackedException, ChatNotFoundException;
 
-    Map<String, Set<Long>> findTrackedUrlsWithChats();
+    Set<String> findTrackedUrls();
+
+    Map<String, Map<Long, Link>> findLinksByUrls();
 
     Optional<Instant> getUrlLastChecked(String url);
 
-    void setUrlLastChecked(String url, Instant time);
+    boolean updateUrl(String url, Instant time);
 }

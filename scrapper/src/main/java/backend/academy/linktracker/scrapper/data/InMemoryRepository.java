@@ -6,6 +6,7 @@ import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.scrapper.exception.LinkNotTrackedException;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -96,11 +97,18 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
     }
 
     @Override
-    public Map<String, Set<Long>> findTrackedUrlsWithChats() {
+    public Set<String> findTrackedUrls() {
         return chats.entrySet().stream()
-                .flatMap(e -> e.getValue().keySet().stream().map(link -> Map.entry(link, e.getKey())))
-                .collect(Collectors.groupingBy(
-                        Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
+                .flatMap(e -> e.getValue().keySet().stream())
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    public Map<String, Map<Long, Link>> findLinksByUrls() {
+        Map<String, Map<Long, Link>> result = new HashMap<>();
+        chats.forEach((chatId, links) -> links.forEach(
+                (url, link) -> result.computeIfAbsent(url, _ -> new HashMap<>()).put(chatId, link)));
+        return result;
     }
 
     @Override
@@ -109,7 +117,13 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
     }
 
     @Override
-    public void setUrlLastChecked(String url, Instant time) {
-        urlLastUpdated.put(url, time);
+    public boolean updateUrl(String url, Instant updateTime) {
+        Optional<Instant> lastUpdated = getUrlLastChecked(url);
+        if (updateTime == null) return false;
+        if (lastUpdated.isEmpty() || updateTime.isAfter(lastUpdated.get())) {
+            urlLastUpdated.put(url, updateTime);
+            return true;
+        }
+        return false;
     }
 }
