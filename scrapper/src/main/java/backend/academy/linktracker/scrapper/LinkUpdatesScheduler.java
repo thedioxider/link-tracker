@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 
 @Slf4j
 @Service
@@ -60,8 +61,8 @@ public class LinkUpdatesScheduler {
                         urlUpdated(question.lastActivityDate(), e.getKey(), chatLinks);
                     }
                 }
-            } catch (LinkFetchError lfe) {
-                log.atWarn().addKeyValue("url", e.getKey()).log(lfe.getMessage());
+            } catch (LinkFetchError | RestClientException exception) {
+                log.atWarn().addKeyValue("url", e.getKey()).log(exception.getMessage());
             }
         });
     }
@@ -72,8 +73,8 @@ public class LinkUpdatesScheduler {
             botClient.sendLinkUpdate(new LinkUpdate(
                     // why do we even need to pass id to the bot? id of what is it?
                     0, URI.create(url), "Some activity happened", List.copyOf(chatLinks.keySet())));
-        } catch (BotUpdateError bue) {
-            log.atError().addKeyValue("url", url).log(bue.getMessage());
+        } catch (BotUpdateError e) {
+            log.atWarn().addKeyValue("url", url).log(e.getMessage());
         }
     }
 }
