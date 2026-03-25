@@ -1,6 +1,7 @@
 package backend.academy.linktracker.bot;
 
 import backend.academy.linktracker.bot.commands.ChatCommandRegistry;
+import backend.academy.linktracker.bot.commands.states.ChatStateRepository;
 import backend.academy.linktracker.bot.properties.TelegramProperties;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
@@ -27,6 +28,7 @@ public class TelegramBotListener {
     private final TelegramLoggedBot loggedBot;
     private final TelegramProperties telegramProperties;
     private final ChatCommandRegistry commandRegistry;
+    private final ChatStateRepository stateRepository;
 
     @EventListener(ApplicationReadyEvent.class)
     @Order(1)
@@ -43,7 +45,6 @@ public class TelegramBotListener {
         if (!Objects.equals(me.username(), telegramProperties.getBotUsername())) {
             log.atInfo().addKeyValue("username", me.username()).log("Bot username updated");
             telegramProperties.setBotUsername(me.username());
-            commandRegistry.updateCommandPatterns();
         }
     }
 
@@ -51,8 +52,7 @@ public class TelegramBotListener {
     @Order(2)
     void setMyCommands() {
         loggedBot.setMyCommands(new SetMyCommands(commandRegistry.getCommands().values().stream()
-                .filter(command -> Objects.equals(command.prefix(), "/"))
-                .map(command -> new BotCommand(command.name(), command.description()))
+                .map(command -> new BotCommand(ChatCommandRegistry.PREFIX + command.name(), command.description()))
                 .toArray(BotCommand[]::new)));
     }
 
@@ -63,18 +63,7 @@ public class TelegramBotListener {
             for (Update update : updates) {
                 Message message = update.message();
                 if (message == null || message.text() == null || message.text().isBlank()) continue;
-                String text = message.text();
-                commandRegistry.parseString(text).ifPresent(invocation -> {
-                    log.atInfo()
-                            .addKeyValue(
-                                    "command",
-                                    invocation.delegate().prefix()
-                                            + invocation.delegate().name())
-                            .addKeyValue("body", invocation.body())
-                            .addKeyValue("command_class", invocation.delegate()::getClass)
-                            .log("Command invocation");
-                    invocation.handle(message);
-                });
+                stateRepository.getChatState(message.chat().id()).handleMessage(message);
             }
             return UpdatesListener.CONFIRMED_UPDATES_ALL;
         });
