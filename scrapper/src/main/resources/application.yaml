@@ -6,6 +6,8 @@ spring:
     name: scrapper
 
 app:
+  scheduler:
+    interval: 1min
   stackoverflow:
     base-url: https://api.stackexchange.com/2.3
     key: ${STACKOVERFLOW_KEY:} # Use env variable. DO NOT KEEP TOKEN HERE
