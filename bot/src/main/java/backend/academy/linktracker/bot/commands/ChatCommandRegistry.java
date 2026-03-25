@@ -8,14 +8,12 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import lombok.Getter;
 import org.springframework.stereotype.Component;
 
 @Component
 public final class ChatCommandRegistry {
     public static final String PREFIX = "/";
 
-    @Getter
     private final Map<String, ChatCommand> commands;
 
     private final TelegramProperties telegramProperties;
@@ -35,7 +33,7 @@ public final class ChatCommandRegistry {
                     if (command.name() == null || command.name().isBlank())
                         throw new IllegalStateException("Empty delegate is illegal");
                 })
-                .collect(Collectors.toMap(ChatCommand::name, Function.identity(), (a, b) -> {
+                .collect(Collectors.toMap(command -> command.name().toLowerCase(), Function.identity(), (a, b) -> {
                     throw new IllegalStateException("Duplicate delegate: " + a.name());
                 }));
         this.updateCommandPattern();
@@ -57,15 +55,24 @@ public final class ChatCommandRegistry {
                 "^" + PREFIX + "(?<name>[\\w-_]+)(?i:@(?<bot>" + botPattern + "))?(?:\\s(?<body>.*))?$");
     }
 
-    public Optional<ChatCommand> parseString(String s) {
+    private Pattern getCommandPattern() {
         updateCommandPattern();
-        Matcher matcher = commandPattern.matcher(s);
+        return commandPattern;
+    }
+
+    public Optional<ChatCommand> parseString(String s) {
+        if (s == null) return Optional.empty();
+        Matcher matcher = getCommandPattern().matcher(s);
         if (matcher.find()) {
             String name = matcher.group("name");
             String body = matcher.group("body");
-            ChatCommand command = commands.getOrDefault(name, undefinedChatCommandFactory.produce(name));
+            ChatCommand command = commands.getOrDefault(name.toLowerCase(), undefinedChatCommandFactory.produce(name));
             return Optional.of(command);
         }
         return Optional.empty();
+    }
+
+    public List<ChatCommand> getDocumentedCommands() {
+        return commands.values().stream().filter(ChatCommand::documented).toList();
     }
 }

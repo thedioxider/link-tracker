@@ -51,7 +51,7 @@ public class TelegramBotListener {
     @EventListener(ApplicationReadyEvent.class)
     @Order(2)
     void setMyCommands() {
-        loggedBot.setMyCommands(new SetMyCommands(commandRegistry.getCommands().values().stream()
+        loggedBot.setMyCommands(new SetMyCommands(commandRegistry.getDocumentedCommands().stream()
                 .map(command -> new BotCommand(ChatCommandRegistry.PREFIX + command.name(), command.description()))
                 .toArray(BotCommand[]::new)));
     }

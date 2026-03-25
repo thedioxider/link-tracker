@@ -29,7 +29,7 @@ public class HelpChatCommand implements StatelessChatCommand {
     @Override
     public void handle(@NonNull Message message) {
         long chatId = message.chat().id();
-        String commandList = commandRegistry.getObject().getCommands().values().stream()
+        String commandList = commandRegistry.getObject().getDocumentedCommands().stream()
                 .map(command -> "<b>%s%s</b>\n    ~ %s"
                         .formatted(ChatCommandRegistry.PREFIX, command.name(), command.description()))
                 .collect(Collectors.joining("\n"));
