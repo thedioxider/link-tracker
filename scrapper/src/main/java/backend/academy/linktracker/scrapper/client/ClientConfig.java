@@ -23,7 +23,6 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 @Slf4j
 @Configuration
 public class ClientConfig {
-
     private RestClient.Builder baseClientBuilder(
             String baseUrl, @Nullable BiConsumer<HttpRequest, ClientHttpResponse> onSuccess) {
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(
@@ -60,7 +59,7 @@ public class ClientConfig {
 
     @Bean
     GitHubClient gitHubClient(GithubProperties githubProperties) {
-        RestClient restClient = baseClientBuilder(githubProperties.getBaseUrl(), (request, response) -> {
+        RestClient restClient = baseClientBuilder(githubProperties.baseUrl(), (request, response) -> {
                     String remaining = response.getHeaders().getFirst("X-RateLimit-Remaining");
                     String limit = response.getHeaders().getFirst("X-RateLimit-Limit");
                     String reset = response.getHeaders().getFirst("X-RateLimit-Reset");
@@ -72,7 +71,7 @@ public class ClientConfig {
                 })
                 .defaultHeader("X-GitHub-Api-Version", "2026-03-10")
                 .defaultHeader("Accept", "application/vnd.github+json")
-                .defaultHeader("Authorization", "Bearer " + githubProperties.getToken())
+                .defaultHeader("Authorization", "Bearer " + githubProperties.token())
                 .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {
                     log.atError()
                             .addKeyValue(
@@ -87,7 +86,7 @@ public class ClientConfig {
 
     @Bean
     StackOverflowClient stackOverflowClient(StackoverflowProperties stackoverflowProperties) {
-        RestClient restClient = baseClientBuilder(stackoverflowProperties.getBaseUrl(), null)
+        RestClient restClient = baseClientBuilder(stackoverflowProperties.baseUrl(), null)
                 .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {
                     log.atError()
                             .addKeyValue(
@@ -96,7 +95,7 @@ public class ClientConfig {
                             .log("StackOverflow fetch error");
                     throw new StackOverflowFetchError(request.getURI().toString(), response.getStatusCode());
                 })
-                .defaultUriVariables(Map.of("site", "stackoverflow", "key", stackoverflowProperties.getKey()))
+                .defaultUriVariables(Map.of("site", "stackoverflow", "key", stackoverflowProperties.key()))
                 .build();
         return createClient(restClient, StackOverflowClient.class);
     }
