@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class StartChatCommand implements ChatCommand {
+public class StartChatCommand implements StatelessChatCommand {
     private final TelegramLoggedBot loggedBot;
 
     @Override
@@ -24,7 +24,7 @@ public class StartChatCommand implements ChatCommand {
     }
 
     @Override
-    public void handle(String body, @NonNull Message message) {
+    public void handle(@NonNull Message message) {
         long chatId = message.chat().id();
         loggedBot.sendMessage(new SendMessage(chatId, """
             <b>~ Добро пожаловать!</b>
