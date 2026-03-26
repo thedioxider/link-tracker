@@ -7,7 +7,7 @@ spring:
 
 app:
   scheduler:
-    interval: 1min
+    interval: PT1M
   bot:
     base-url: ${BOT_ADDRESS:http://localhost:8080}
   stackoverflow:
