@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice(basePackages = "backend.academy.linktracker.bot.api")
 @Slf4j
 public class GlobalExceptionHandler {
-    private List<String> _mapStacktrace(StackTraceElement[] stackTraceElements) {
+    private List<String> mapStacktrace(StackTraceElement[] stackTraceElements) {
         return Arrays.stream(stackTraceElements)
                 .map(StackTraceElement::toString)
                 .toList();
@@ -28,6 +28,6 @@ public class GlobalExceptionHandler {
                         "Invalid request format",
                         e.getClass().getName(),
                         e.getMessage(),
-                        _mapStacktrace(e.getStackTrace())));
+                        mapStacktrace(e.getStackTrace())));
     }
 }

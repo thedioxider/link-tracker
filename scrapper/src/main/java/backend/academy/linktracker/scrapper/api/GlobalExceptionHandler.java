@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice(basePackages = "backend.academy.linktracker.scrapper.api")
 @Slf4j
 public class GlobalExceptionHandler {
-    private List<String> _mapStacktrace(StackTraceElement[] stackTraceElements) {
+    private List<String> mapStacktrace(StackTraceElement[] stackTraceElements) {
         return Arrays.stream(stackTraceElements)
                 .map(StackTraceElement::toString)
                 .toList();
@@ -34,7 +34,7 @@ public class GlobalExceptionHandler {
                         "Invalid request format",
                         e.getClass().getName(),
                         e.getMessage(),
-                        _mapStacktrace(e.getStackTrace())));
+                        mapStacktrace(e.getStackTrace())));
     }
 
     @ExceptionHandler(ChatException.class)
@@ -51,7 +51,7 @@ public class GlobalExceptionHandler {
                         e.getMessage() + ": " + e.getChatId(),
                         e.getClass().getName(),
                         e.getMessage(),
-                        _mapStacktrace(e.getStackTrace())));
+                        mapStacktrace(e.getStackTrace())));
     }
 
     @ExceptionHandler(LinkException.class)
@@ -71,6 +71,6 @@ public class GlobalExceptionHandler {
                         e.getMessage() + ": " + e.getUrl() + " in chat " + e.getChatId(),
                         e.getClass().getName(),
                         e.getMessage(),
-                        _mapStacktrace(e.getStackTrace())));
+                        mapStacktrace(e.getStackTrace())));
     }
 }
