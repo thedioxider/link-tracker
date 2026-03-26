@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package linktracker.bot;
+option java_package = "backend.academy.linktracker.bot.grpc";
+
+import "google/protobuf/empty.proto";
+
+message LinkUpdateRequest {
+    int64 id = 1;
+    string url = 2;
+    string description = 3;
+    repeated int64 tg_chat_ids = 4;
+}
+
+service UpdatesService {
+    rpc HandleUpdate(LinkUpdateRequest) returns (google.protobuf.Empty);
+}

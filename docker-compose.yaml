@@ -4,8 +4,8 @@ services:
       dockerfile: bot/Dockerfile
       context: .
     environment:
-      # LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
-      SCRAPPER_ADDRESS: http://scrapper:8081
+      APP_TRANSPORT: grpc
+      SCRAPPER_ADDRESS: http://scrapper:9091
     env_file:
       - bot/.env
 
@@ -14,7 +14,7 @@ services:
       dockerfile: scrapper/Dockerfile
       context: .
     environment:
-      # LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
-      BOT_ADDRESS: http://bot:8080
+      APP_TRANSPORT: grpc
+      BOT_ADDRESS: http://bot:9090
     env_file:
       - scrapper/.env

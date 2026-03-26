@@ -4,8 +4,12 @@ server:
 spring:
   application:
     name: scrapper
+  grpc:
+    server:
+      port: 9091
 
 app:
+  transport: ${APP_TRANSPORT:rest}
   scheduler:
     interval: PT1M
   bot:

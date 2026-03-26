@@ -3,12 +3,17 @@ package backend.academy.linktracker.bot.client;
 import backend.academy.linktracker.bot.api.dto.ApiErrorResponse;
 import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
 import backend.academy.linktracker.bot.properties.ScrapperProperties;
+import backend.academy.linktracker.scrapper.grpc.LinksServiceGrpc;
+import backend.academy.linktracker.scrapper.grpc.TgChatServiceGrpc;
+import io.grpc.ManagedChannelBuilder;
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.function.BiConsumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpRequest;
@@ -61,7 +66,8 @@ public class ClientConfig {
     }
 
     @Bean
-    ScrapperClient scrapperClient(ScrapperProperties scrapperProperties) {
+    @ConditionalOnProperty(name = "app.transport", havingValue = "rest", matchIfMissing = true)
+    ScrapperClient scrapperRestClient(ScrapperProperties scrapperProperties) {
         RestClient restClient = baseClientBuilder(scrapperProperties.baseUrl(), (_, _) -> {})
                 .defaultStatusHandler(HttpStatusCode::isError, ((request, response) -> {
                     ApiErrorResponse errorResponse = objectMapper.readValue(response.getBody(), ApiErrorResponse.class);
@@ -77,5 +83,16 @@ public class ClientConfig {
                 }))
                 .build();
         return createClient(restClient, ScrapperClient.class);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.transport", havingValue = "grpc")
+    ScrapperClient scrapperGrpcClient(ScrapperProperties scrapperProperties) {
+        URI uri = URI.create(scrapperProperties.baseUrl());
+        var channel = ManagedChannelBuilder.forAddress(uri.getHost(), uri.getPort())
+                .usePlaintext()
+                .build();
+        return new ScrapperGrpcClient(
+                TgChatServiceGrpc.newBlockingStub(channel), LinksServiceGrpc.newBlockingStub(channel));
     }
 }

@@ -1,17 +1,21 @@
 package backend.academy.linktracker.scrapper.client;
 
+import backend.academy.linktracker.bot.grpc.UpdatesServiceGrpc;
 import backend.academy.linktracker.scrapper.exception.BotUpdateError;
 import backend.academy.linktracker.scrapper.exception.GitHubFetchError;
 import backend.academy.linktracker.scrapper.exception.StackOverflowFetchError;
 import backend.academy.linktracker.scrapper.properties.BotProperties;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
+import io.grpc.ManagedChannelBuilder;
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpRequest;
@@ -103,7 +107,8 @@ public class ClientConfig {
     }
 
     @Bean
-    BotClient botClient(BotProperties botProperties) {
+    @ConditionalOnProperty(name = "app.transport", havingValue = "rest", matchIfMissing = true)
+    BotClient botRestClient(BotProperties botProperties) {
         RestClient restClient = baseClientBuilder(botProperties.baseUrl(), (_, _) -> {})
                 .defaultStatusHandler(HttpStatusCode::isError, ((request, response) -> {
                     var botUpdateError = new BotUpdateError();
@@ -116,5 +121,16 @@ public class ClientConfig {
                 }))
                 .build();
         return createClient(restClient, BotClient.class);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.transport", havingValue = "grpc")
+    BotClient botGrpcClient(BotProperties botProperties) {
+        URI uri = URI.create(botProperties.baseUrl());
+        var channel = ManagedChannelBuilder.forAddress(uri.getHost(), uri.getPort())
+                .usePlaintext()
+                .build();
+        var stub = UpdatesServiceGrpc.newBlockingStub(channel);
+        return new BotGrpcClient(stub);
     }
 }

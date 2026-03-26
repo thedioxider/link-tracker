@@ -4,8 +4,12 @@ server:
 spring:
   application:
     name: bot
+  grpc:
+    server:
+      port: 9090
 
 app:
+  transport: ${APP_TRANSPORT:rest}
   scrapper:
     base-url: ${SCRAPPER_ADDRESS:http://localhost:8081}
   telegram:
