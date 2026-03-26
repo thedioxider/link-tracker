@@ -63,7 +63,6 @@ public class ClientConfig {
     @Bean
     ScrapperClient scrapperClient(ScrapperProperties scrapperProperties) {
         RestClient restClient = baseClientBuilder(scrapperProperties.baseUrl(), (_, _) -> {})
-                // TODO: handle different statuses returned by scrapper
                 .defaultStatusHandler(HttpStatusCode::isError, ((request, response) -> {
                     ApiErrorResponse errorResponse = objectMapper.readValue(response.getBody(), ApiErrorResponse.class);
                     var scrapperUpdateError = new ScrapperUpdateError(errorResponse);
