@@ -14,7 +14,13 @@ public class ScrapperUpdateError extends RuntimeException {
 
     public ScrapperUpdateError(ApiErrorResponse response) {
         super(response.code() + ": " + response.description());
-        code = response.code();
+        int parsedCode;
+        try {
+            parsedCode = Integer.parseInt(response.code());
+        } catch (NumberFormatException e) {
+            parsedCode = 500;
+        }
+        code = parsedCode;
         description = response.description();
         exceptionName = response.exceptionName();
         exceptionMessage = response.exceptionMessage();

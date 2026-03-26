@@ -89,7 +89,7 @@ class LinksControllerTest implements WithAssertions {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value(409));
+                .andExpect(jsonPath("$.code").value("409"));
     }
 
     @Test

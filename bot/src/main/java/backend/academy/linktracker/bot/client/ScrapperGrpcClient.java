@@ -81,11 +81,11 @@ public class ScrapperGrpcClient implements ScrapperClient {
     }
 
     private ScrapperUpdateError mapException(StatusRuntimeException e) {
-        int code =
+        String code =
                 switch (e.getStatus().getCode()) {
-                    case NOT_FOUND -> 404;
-                    case ALREADY_EXISTS -> 409;
-                    default -> 500;
+                    case NOT_FOUND -> "404";
+                    case ALREADY_EXISTS -> "409";
+                    default -> "500";
                 };
         return new ScrapperUpdateError(new backend.academy.linktracker.bot.api.dto.ApiErrorResponse(
                 code, e.getStatus().getDescription(), e.getClass().getName(), e.getMessage(), java.util.List.of()));

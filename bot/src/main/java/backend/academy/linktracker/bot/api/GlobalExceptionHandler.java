@@ -24,7 +24,7 @@ public class GlobalExceptionHandler {
         log.atWarn().log(e.getMessage());
         return ResponseEntity.badRequest()
                 .body(new ApiErrorResponse(
-                        HttpStatus.BAD_REQUEST.value(),
+                        String.valueOf(HttpStatus.BAD_REQUEST.value()),
                         "Invalid request format",
                         e.getClass().getName(),
                         e.getMessage(),

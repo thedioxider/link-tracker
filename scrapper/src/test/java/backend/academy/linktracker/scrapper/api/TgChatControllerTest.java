@@ -35,14 +35,14 @@ class TgChatControllerTest implements WithAssertions {
         mockMvc.perform(post("/tg-chat/100"));
         mockMvc.perform(post("/tg-chat/100"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value(409));
+                .andExpect(jsonPath("$.code").value("409"));
     }
 
     @Test
     void deleteChat_notRegistered_returns404() throws Exception {
         mockMvc.perform(delete("/tg-chat/999"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value(404));
+                .andExpect(jsonPath("$.code").value("404"));
     }
 
     @Test
