@@ -19,8 +19,9 @@ public class LinksGrpcService extends LinksServiceGrpc.LinksServiceImplBase {
     @Override
     public void trackLink(Scrapper.TrackLinkRequest request, StreamObserver<Scrapper.LinkResponse> responseObserver) {
         if (request.getUrl().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("url must not be blank").asRuntimeException());
+            responseObserver.onError(Status.INVALID_ARGUMENT
+                    .withDescription("url must not be blank")
+                    .asRuntimeException());
             return;
         }
         try {
@@ -41,8 +42,9 @@ public class LinksGrpcService extends LinksServiceGrpc.LinksServiceImplBase {
     public void untrackLink(
             Scrapper.UntrackLinkRequest request, StreamObserver<Scrapper.LinkResponse> responseObserver) {
         if (request.getUrl().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("url must not be blank").asRuntimeException());
+            responseObserver.onError(Status.INVALID_ARGUMENT
+                    .withDescription("url must not be blank")
+                    .asRuntimeException());
             return;
         }
         try {

@@ -15,22 +15,21 @@ public class UpdatesGrpcService extends UpdatesServiceGrpc.UpdatesServiceImplBas
     @Override
     public void handleUpdate(Bot.LinkUpdateRequest request, StreamObserver<Empty> responseObserver) {
         if (request.getUrl().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT.withDescription("url must not be blank").asRuntimeException());
+            responseObserver.onError(Status.INVALID_ARGUMENT
+                    .withDescription("url must not be blank")
+                    .asRuntimeException());
             return;
         }
         if (request.getDescription().isBlank()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT
-                            .withDescription("description must not be blank")
-                            .asRuntimeException());
+            responseObserver.onError(Status.INVALID_ARGUMENT
+                    .withDescription("description must not be blank")
+                    .asRuntimeException());
             return;
         }
         if (request.getTgChatIdsList().isEmpty()) {
-            responseObserver.onError(
-                    Status.INVALID_ARGUMENT
-                            .withDescription("tgChatIds must not be empty")
-                            .asRuntimeException());
+            responseObserver.onError(Status.INVALID_ARGUMENT
+                    .withDescription("tgChatIds must not be empty")
+                    .asRuntimeException());
             return;
         }
 
