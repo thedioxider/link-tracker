@@ -54,23 +54,25 @@ public final class TrackStateHandler implements ChatStateHandler {
         context.loggedBot().sendMessage(new SendMessage(chatId, """
             🔗 Отправьте отслеживаемую ссылку
 
-            /cancel ~ Отменить
-            """));
+            <b>/cancel</b> ~ Отменить
+            """).parseMode(ParseMode.HTML));
     }
 
     private void sendTagMessage(long chatId) {
         StringBuilder sb = new StringBuilder();
         sb.append("\uD83D\uDCCC ");
+        // TODO: let user choose tags from existing ones
         if (tags.isEmpty()) {
             sb.append("Пока не добавлено ни одного тега.\n\n");
         } else {
             sb.append("Добавлены теги:\n");
-            sb.append(tags.stream().map(s -> "<i>" + s + "</i>").collect(Collectors.joining(" ~ ")));
+            sb.append(tags.stream().map(s -> "~ <i>" + s + "</i>").collect(Collectors.joining("\n")));
             sb.append("\n\n");
         }
+        // TODO: inline keyboard controls instead of commands
         sb.append("""
-            /submit ~ Подписаться на ссылку: %s
-            /cancel ~ Отменить
+            <b>/submit</b> ~ Подписаться на <a href="%s">ссылку</a>
+            <b>/cancel</b> ~ Отменить
             """.formatted(url));
         context.loggedBot().sendMessage(new SendMessage(chatId, sb.toString()).parseMode(ParseMode.HTML));
     }
@@ -80,17 +82,21 @@ public final class TrackStateHandler implements ChatStateHandler {
         try {
             context.scrapperClient()
                     .trackLink(chatId, new AddLinkRequest(url, tags.stream().toList(), List.of()));
-            context.loggedBot().sendMessage(new SendMessage(chatId, "Ссылка %s отслеживается".formatted(url)));
+            context.loggedBot()
+                    .sendMessage(
+                            new SendMessage(chatId, "<a href=\"%s\">Ссылка</a> теперь отслеживается".formatted(url))
+                                    .parseMode(ParseMode.HTML));
         } catch (ScrapperUpdateError e) {
             String errorText =
                     switch (e.getCode()) {
                         case 404 -> {
+                            // TODO: first check if chat is registered, then handle user inputs
                             context.stateRepository().clearChatState(chatId);
                             yield "Перед использованием бота зарегистрируйтесь: /start";
                         }
                         case 409 -> {
                             context.stateRepository().clearChatState(chatId);
-                            yield "Ссылка %s уже отслеживается".formatted(url.toString());
+                            yield "<a href=\"%s\">Ссылка</a> уже отслеживается".formatted(url.toString());
                         }
                         default -> null;
                     };

@@ -30,8 +30,8 @@ public class StartChatCommand implements StatelessChatCommand {
             <b>~ Добро пожаловать!</b>
             <i>Скоро здесь будет что-то интересное 👀</i>
 
-            Список команд: /help
-            Узнать больше: /info
+            Список команд: <b>/help</b>
+            Узнать больше: <b>/info</b>
             """).parseMode(ParseMode.HTML));
     }
 }

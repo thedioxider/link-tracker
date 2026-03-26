@@ -72,6 +72,7 @@ public final class ChatCommandRegistry {
         return Optional.empty();
     }
 
+    // TODO: sort commands for better navigation
     public List<ChatCommand> getDocumentedCommands() {
         return commands.values().stream().filter(ChatCommand::documented).toList();
     }

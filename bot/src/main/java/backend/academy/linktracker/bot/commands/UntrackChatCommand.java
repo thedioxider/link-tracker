@@ -25,6 +25,7 @@ public class UntrackChatCommand implements StatelessChatCommand {
         long chatId = message.chat().id();
         String[] args = message.text().split("\\s+");
         if (args.length < 2) {
+            // TODO: let user choose from existing links
             loggedBot.sendMessage(
                     new SendMessage(chatId, "Прикрепите ссылку к команде:\n<code>/untrack https://...</code>")
                             .parseMode(ParseMode.HTML));

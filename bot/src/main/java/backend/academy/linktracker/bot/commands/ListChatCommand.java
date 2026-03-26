@@ -59,9 +59,9 @@ public class ListChatCommand implements StatelessChatCommand {
             sb.append("Отслеживаемые ссылки:");
             AtomicInteger i = new AtomicInteger();
             for (var link : links) {
-                sb.append("\n%d. %s".formatted(i.incrementAndGet(), link.url()));
+                sb.append("\n\n%d. %s".formatted(i.incrementAndGet(), link.url()));
                 if (!link.tags().isEmpty()) {
-                    sb.append("\n    \uD83D\uDCCC %s"
+                    sb.append("\n\uD83D\uDCCC %s"
                             .formatted(link.tags().stream()
                                     .map(tag -> "<i>" + tag + "</i>")
                                     .collect(Collectors.joining(" ~ "))));
