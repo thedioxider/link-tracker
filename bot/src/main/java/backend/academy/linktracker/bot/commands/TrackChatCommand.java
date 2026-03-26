@@ -11,6 +11,6 @@ public final class TrackChatCommand implements StatefulChatCommand {
 
     @Override
     public String description() {
-        return "Track new URL";
+        return "Отслеживать новую ссылку";
     }
 }

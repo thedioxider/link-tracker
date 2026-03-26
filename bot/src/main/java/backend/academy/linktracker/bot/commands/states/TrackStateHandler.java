@@ -7,17 +7,16 @@ import backend.academy.linktracker.bot.commands.StatelessChatCommand;
 import backend.academy.linktracker.bot.commands.SubmitChatCommand;
 import backend.academy.linktracker.bot.commands.TrackChatCommand;
 import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
+import backend.academy.linktracker.bot.util.Parsing;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.SendMessage;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
@@ -25,8 +24,6 @@ import org.springframework.web.util.HtmlUtils;
 
 @Slf4j
 public final class TrackStateHandler implements ChatStateHandler {
-    private static final Pattern TAG_PATTERN = Pattern.compile("^[\\w0-9_-]+$");
-
     private final ChatContext context;
 
     @Nullable
@@ -42,7 +39,7 @@ public final class TrackStateHandler implements ChatStateHandler {
         }
         String[] args = commandMessage.text().split("\\s+");
         if (args.length >= 2) {
-            parseUrl(args[1]).ifPresent(value -> this.url = value);
+            Parsing.parseUrl(args[1]).ifPresent(value -> this.url = value);
         }
 
         long chatId = commandMessage.chat().id();
@@ -51,22 +48,6 @@ public final class TrackStateHandler implements ChatStateHandler {
         } else {
             sendTagMessage(chatId);
         }
-    }
-
-    private Optional<URI> parseUrl(String s) {
-        String normalized = s.contains("://") ? s : "https://" + s;
-        try {
-            URI uri = new URI(normalized);
-            String scheme = uri.getScheme();
-            if (scheme != null
-                    && (scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))
-                    && uri.getHost() != null) {
-                return Optional.of(uri);
-            }
-        } catch (URISyntaxException e) {
-            return Optional.empty();
-        }
-        return Optional.empty();
     }
 
     private void sendLinkGreetingMessage(long chatId) {
@@ -99,6 +80,7 @@ public final class TrackStateHandler implements ChatStateHandler {
         try {
             context.scrapperClient()
                     .trackLink(chatId, new AddLinkRequest(url, tags.stream().toList(), List.of()));
+            context.loggedBot().sendMessage(new SendMessage(chatId, "Ссылка %s отслеживается".formatted(url)));
         } catch (ScrapperUpdateError e) {
             String errorText =
                     switch (e.getCode()) {
@@ -122,7 +104,7 @@ public final class TrackStateHandler implements ChatStateHandler {
         long chatId = message.chat().id();
         Set<String> wrongTags = new HashSet<>();
         for (String tag : message.text().strip().split("\\s*,\\s*|\\s+")) {
-            if (TAG_PATTERN.matcher(tag).find()) {
+            if (Parsing.TAG_PATTERN.matcher(tag).find()) {
                 tags.add(tag);
             } else {
                 wrongTags.add(tag);
@@ -160,7 +142,7 @@ public final class TrackStateHandler implements ChatStateHandler {
             return;
         }
         if (url == null) {
-            parseUrl(message.text())
+            Parsing.parseUrl(message.text())
                     .ifPresentOrElse(
                             uri -> {
                                 url = uri;
