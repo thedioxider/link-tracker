@@ -69,7 +69,7 @@ public class ClientConfig {
     @ConditionalOnProperty(name = "app.transport", havingValue = "rest", matchIfMissing = true)
     ScrapperClient scrapperRestClient(ScrapperProperties scrapperProperties) {
         RestClient restClient = baseClientBuilder(scrapperProperties.baseUrl(), (_, _) -> {})
-                .defaultStatusHandler(HttpStatusCode::isError, ((request, response) -> {
+                .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {
                     ApiErrorResponse errorResponse = objectMapper.readValue(response.getBody(), ApiErrorResponse.class);
                     var scrapperUpdateError = new ScrapperUpdateError(errorResponse);
                     log.atError()
@@ -80,7 +80,7 @@ public class ClientConfig {
                             .addKeyValue("error.stacktrace", scrapperUpdateError.getExceptionStackTrace())
                             .log(scrapperUpdateError.getMessage());
                     throw scrapperUpdateError;
-                }))
+                })
                 .build();
         return createClient(restClient, ScrapperClient.class);
     }

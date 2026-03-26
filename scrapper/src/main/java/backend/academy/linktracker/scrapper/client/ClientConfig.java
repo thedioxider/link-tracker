@@ -110,7 +110,7 @@ public class ClientConfig {
     @ConditionalOnProperty(name = "app.transport", havingValue = "rest", matchIfMissing = true)
     BotClient botRestClient(BotProperties botProperties) {
         RestClient restClient = baseClientBuilder(botProperties.baseUrl(), (_, _) -> {})
-                .defaultStatusHandler(HttpStatusCode::isError, ((request, response) -> {
+                .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {
                     var botUpdateError = new BotUpdateError();
                     log.atError()
                             .addKeyValue(
@@ -118,7 +118,7 @@ public class ClientConfig {
                             .addKeyValue("response.message", response.getStatusText())
                             .log(botUpdateError.getMessage());
                     throw botUpdateError;
-                }))
+                })
                 .build();
         return createClient(restClient, BotClient.class);
     }

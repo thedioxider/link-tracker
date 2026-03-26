@@ -25,20 +25,22 @@ public final class DefaultChatStateHandler implements ChatStateHandler {
         if (command.isEmpty()) return;
         log.atInfo()
                 .addKeyValue(
-                        "command", ChatCommandRegistry.PREFIX + command.get().name())
+                        "command",
+                        ChatCommandRegistry.PREFIX + command.orElseThrow().name())
                 .addKeyValue("message", message.text())
-                .addKeyValue("command_class", command.get()::getClass)
+                .addKeyValue("command_class", command.orElseThrow()::getClass)
                 .log("Command invocation");
-        switch (command.get()) {
+        switch (command.orElseThrow()) {
             case StartChatCommand startChatCommand -> {
                 try {
                     context.scrapperClient().registerChat(chatId);
-                } catch (ScrapperUpdateError _) {
+                } catch (ScrapperUpdateError e) {
+                    log.atDebug().addKeyValue("chatId", chatId).log("Chat already registered");
                 }
                 startChatCommand.handle(message);
             }
             case StatelessChatCommand stateless -> stateless.handle(message);
-            case TrackChatCommand track -> {
+            case TrackChatCommand _ -> {
                 context.stateRepository().setChatState(chatId, new TrackStateHandler(context, message));
             }
             case CancelChatCommand _, SubmitChatCommand _ -> {}

@@ -65,7 +65,6 @@ public final class ChatCommandRegistry {
         Matcher matcher = getCommandPattern().matcher(s);
         if (matcher.find()) {
             String name = matcher.group("name");
-            String body = matcher.group("body");
             ChatCommand command = commands.getOrDefault(name.toLowerCase(), undefinedChatCommandFactory.produce(name));
             return Optional.of(command);
         }

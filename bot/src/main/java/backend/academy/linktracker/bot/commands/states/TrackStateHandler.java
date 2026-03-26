@@ -34,7 +34,7 @@ public final class TrackStateHandler implements ChatStateHandler {
     public TrackStateHandler(ChatContext context, Message commandMessage) {
         this.context = context;
         Optional<ChatCommand> command = context.commandRegistry().parseString(commandMessage.text());
-        if (command.isEmpty() || !(command.get() instanceof TrackChatCommand)) {
+        if (command.isEmpty() || !(command.orElseThrow() instanceof TrackChatCommand)) {
             throw new IllegalStateException("Transition to track state is not from track command");
         }
         String[] args = commandMessage.text().split("\\s+");
@@ -136,7 +136,7 @@ public final class TrackStateHandler implements ChatStateHandler {
         long chatId = message.chat().id();
         Optional<ChatCommand> command = context.commandRegistry().parseString(message.text());
         if (command.isPresent()) {
-            switch (command.get()) {
+            switch (command.orElseThrow()) {
                 case StatelessChatCommand c -> {
                     c.handle(message);
                     context.stateRepository().clearChatState(chatId);

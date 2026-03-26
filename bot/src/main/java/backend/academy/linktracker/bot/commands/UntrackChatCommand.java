@@ -37,7 +37,8 @@ public class UntrackChatCommand implements StatelessChatCommand {
             return;
         }
         try {
-            scrapperClient.untrackLink(chatId, new RemoveLinkRequest(url.get().toString()));
+            scrapperClient.untrackLink(
+                    chatId, new RemoveLinkRequest(url.orElseThrow().toString()));
             loggedBot.sendMessage(new SendMessage(chatId, "Ссылка больше не отслеживается"));
         } catch (ScrapperUpdateError e) {
             String errorText =
