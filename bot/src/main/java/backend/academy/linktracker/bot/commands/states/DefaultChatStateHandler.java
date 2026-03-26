@@ -34,7 +34,6 @@ public final class DefaultChatStateHandler implements ChatStateHandler {
                 try {
                     context.scrapperClient().registerChat(chatId);
                 } catch (ScrapperUpdateError _) {
-                    // TODO: handle scrapper errors
                 }
                 startChatCommand.handle(message);
             }

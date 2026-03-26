@@ -1,10 +1,12 @@
 package backend.academy.linktracker.bot.client;
 
+import backend.academy.linktracker.bot.api.dto.ApiErrorResponse;
 import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
 import backend.academy.linktracker.bot.properties.ScrapperProperties;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.function.BiConsumer;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.annotation.Bean;
@@ -16,10 +18,14 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
 import org.springframework.web.service.invoker.HttpServiceProxyFactory;
+import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @Configuration
+@RequiredArgsConstructor
 public class ClientConfig {
+    private final ObjectMapper objectMapper;
+
     private RestClient.Builder baseClientBuilder(
             String baseUrl, @Nullable BiConsumer<HttpRequest, ClientHttpResponse> onSuccess) {
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(
@@ -59,11 +65,14 @@ public class ClientConfig {
         RestClient restClient = baseClientBuilder(scrapperProperties.baseUrl(), (_, _) -> {})
                 // TODO: handle different statuses returned by scrapper
                 .defaultStatusHandler(HttpStatusCode::isError, ((request, response) -> {
-                    var scrapperUpdateError = new ScrapperUpdateError();
+                    ApiErrorResponse errorResponse = objectMapper.readValue(response.getBody(), ApiErrorResponse.class);
+                    var scrapperUpdateError = new ScrapperUpdateError(errorResponse);
                     log.atError()
-                            .addKeyValue(
-                                    "response.code", response.getStatusCode().toString())
-                            .addKeyValue("response.message", response.getStatusText())
+                            .addKeyValue("response.code", scrapperUpdateError.getCode())
+                            .addKeyValue("response.message", scrapperUpdateError.getDescription())
+                            .addKeyValue("error.name", scrapperUpdateError.getExceptionName())
+                            .addKeyValue("error.message", scrapperUpdateError.getExceptionMessage())
+                            .addKeyValue("error.stacktrace", scrapperUpdateError.getStackTrace())
                             .log(scrapperUpdateError.getMessage());
                     throw scrapperUpdateError;
                 }))

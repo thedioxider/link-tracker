@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
         log.atWarn().log(e.getMessage());
         return ResponseEntity.badRequest()
                 .body(new ApiErrorResponse(
-                        HttpStatus.BAD_REQUEST.toString(),
+                        HttpStatus.BAD_REQUEST.value(),
                         "Invalid request format",
                         e.getClass().getName(),
                         e.getMessage(),
@@ -47,7 +47,7 @@ public class GlobalExceptionHandler {
                 };
         return ResponseEntity.status(status)
                 .body(new ApiErrorResponse(
-                        status.toString(),
+                        status.value(),
                         e.getMessage() + ": " + e.getChatId(),
                         e.getClass().getName(),
                         e.getMessage(),
@@ -67,7 +67,7 @@ public class GlobalExceptionHandler {
                 };
         return ResponseEntity.status(status)
                 .body(new ApiErrorResponse(
-                        status.toString(),
+                        status.value(),
                         e.getMessage() + ": " + e.getUrl() + " in chat " + e.getChatId(),
                         e.getClass().getName(),
                         e.getMessage(),

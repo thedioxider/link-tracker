@@ -19,9 +19,11 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.util.HtmlUtils;
 
+@Slf4j
 public final class TrackStateHandler implements ChatStateHandler {
     private static final Pattern TAG_PATTERN = Pattern.compile("^[\\w0-9_-]+$");
 
@@ -93,11 +95,26 @@ public final class TrackStateHandler implements ChatStateHandler {
     }
 
     private void trackLink(long chatId) {
+        if (url == null) return;
         try {
             context.scrapperClient()
                     .trackLink(chatId, new AddLinkRequest(url, tags.stream().toList(), List.of()));
-        } catch (ScrapperUpdateError _) {
-            // TODO: handle scrapper errors
+        } catch (ScrapperUpdateError e) {
+            String errorText =
+                    switch (e.getCode()) {
+                        case 404 -> {
+                            context.stateRepository().clearChatState(chatId);
+                            yield "Перед использованием бота зарегистрируйтесь: /start";
+                        }
+                        case 409 -> {
+                            context.stateRepository().clearChatState(chatId);
+                            yield "Ссылка %s уже отслеживается".formatted(url.toString());
+                        }
+                        default -> null;
+                    };
+            if (errorText != null) {
+                context.loggedBot().sendMessage(new SendMessage(chatId, errorText).parseMode(ParseMode.HTML));
+            }
         }
     }
 
