@@ -1,16 +1,19 @@
 package backend.academy.linktracker.bot.commands.states;
 
+import backend.academy.linktracker.bot.client.dto.AddLinkRequest;
 import backend.academy.linktracker.bot.commands.CancelChatCommand;
 import backend.academy.linktracker.bot.commands.ChatCommand;
 import backend.academy.linktracker.bot.commands.StatelessChatCommand;
 import backend.academy.linktracker.bot.commands.SubmitChatCommand;
 import backend.academy.linktracker.bot.commands.TrackChatCommand;
+import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.SendMessage;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -89,8 +92,13 @@ public final class TrackStateHandler implements ChatStateHandler {
         context.loggedBot().sendMessage(new SendMessage(chatId, sb.toString()).parseMode(ParseMode.HTML));
     }
 
-    private void trackLink() {
-        // TODO: track link
+    private void trackLink(long chatId) {
+        try {
+            context.scrapperClient()
+                    .trackLink(chatId, new AddLinkRequest(url, tags.stream().toList(), List.of()));
+        } catch (ScrapperUpdateError _) {
+            // TODO: handle scrapper errors
+        }
     }
 
     private void handleTags(Message message) {
@@ -128,7 +136,7 @@ public final class TrackStateHandler implements ChatStateHandler {
                 }
                 case CancelChatCommand _ -> context.stateRepository().clearChatState(chatId);
                 case TrackChatCommand _, SubmitChatCommand _ -> {
-                    trackLink();
+                    trackLink(chatId);
                     context.stateRepository().clearChatState(chatId);
                 }
             }

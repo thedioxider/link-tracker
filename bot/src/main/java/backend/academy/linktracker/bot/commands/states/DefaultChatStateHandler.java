@@ -3,9 +3,11 @@ package backend.academy.linktracker.bot.commands.states;
 import backend.academy.linktracker.bot.commands.CancelChatCommand;
 import backend.academy.linktracker.bot.commands.ChatCommand;
 import backend.academy.linktracker.bot.commands.ChatCommandRegistry;
+import backend.academy.linktracker.bot.commands.StartChatCommand;
 import backend.academy.linktracker.bot.commands.StatelessChatCommand;
 import backend.academy.linktracker.bot.commands.SubmitChatCommand;
 import backend.academy.linktracker.bot.commands.TrackChatCommand;
+import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
 import com.pengrad.telegrambot.model.Message;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +20,7 @@ public final class DefaultChatStateHandler implements ChatStateHandler {
 
     @Override
     public void handleMessage(Message message) {
-        // TODO: register new chats
+        long chatId = message.chat().id();
         Optional<ChatCommand> command = context.commandRegistry().parseString(message.text());
         if (command.isEmpty()) return;
         log.atInfo()
@@ -28,9 +30,17 @@ public final class DefaultChatStateHandler implements ChatStateHandler {
                 .addKeyValue("command_class", command.get()::getClass)
                 .log("Command invocation");
         switch (command.get()) {
+            case StartChatCommand startChatCommand -> {
+                try {
+                    context.scrapperClient().registerChat(chatId);
+                } catch (ScrapperUpdateError _) {
+                    // TODO: handle scrapper errors
+                }
+                startChatCommand.handle(message);
+            }
             case StatelessChatCommand stateless -> stateless.handle(message);
             case TrackChatCommand track -> {
-                context.stateRepository().setChatState(message.chat().id(), new TrackStateHandler(context, message));
+                context.stateRepository().setChatState(chatId, new TrackStateHandler(context, message));
             }
             case CancelChatCommand _, SubmitChatCommand _ -> {}
         }

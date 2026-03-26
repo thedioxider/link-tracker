@@ -9,7 +9,7 @@ app:
   scheduler:
     interval: 1min
   bot:
-    base-url: ${BOT_ADDRESS:"http://localhost:8080"}
+    base-url: ${BOT_ADDRESS:http://localhost:8080}
   stackoverflow:
     base-url: https://api.stackexchange.com/2.3
     key: ${STACKOVERFLOW_KEY:} # Use env variable. DO NOT KEEP TOKEN HERE
