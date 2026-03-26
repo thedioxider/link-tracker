@@ -8,6 +8,7 @@ import backend.academy.linktracker.bot.util.Parsing;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.SendMessage;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -27,7 +28,7 @@ public class ListChatCommand implements StatelessChatCommand {
     public void handle(@NonNull Message message) {
         long chatId = message.chat().id();
         String[] args = message.text().split("\\s+");
-        List<String> tags = List.of();
+        List<String> tags = new ArrayList<>();
         if (args.length > 1) {
             if (Arrays.stream(args)
                     .skip(1)
