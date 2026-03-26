@@ -39,7 +39,7 @@ public class LinkUpdatesScheduler {
         Stream<Map.Entry<String, ParsedLink>> parsedLinks = urls.stream()
                 .map(url -> Map.entry(url, ParsedLink.parse(url)))
                 .filter(e -> e.getValue().isPresent())
-                .map(e -> Map.entry(e.getKey(), e.getValue().get()));
+                .map(e -> Map.entry(e.getKey(), e.getValue().orElseThrow()));
 
         parsedLinks.forEach(e -> {
             Map<Long, Link> chatLinks = linksByUrls.get(e.getKey());

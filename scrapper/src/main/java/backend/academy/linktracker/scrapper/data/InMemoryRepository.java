@@ -67,7 +67,7 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
         if (link.isEmpty()) {
             throw new LinkNotTrackedException(chatId, url);
         }
-        return link.get();
+        return link.orElseThrow();
     }
 
     @Override
@@ -124,7 +124,7 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
             urlLastUpdated.put(url, updateTime);
             return false;
         }
-        if (updateTime.isAfter(lastUpdated.get())) {
+        if (updateTime.isAfter(lastUpdated.orElseThrow())) {
             urlLastUpdated.put(url, updateTime);
             return true;
         }
