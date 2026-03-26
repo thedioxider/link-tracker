@@ -107,7 +107,9 @@ public final class TrackStateHandler implements ChatStateHandler {
             if (Parsing.TAG_PATTERN.matcher(tag).find()) {
                 tags.add(tag);
             } else {
-                wrongTags.add(tag);
+                if (!tag.isBlank()) {
+                    wrongTags.add(tag);
+                }
             }
         }
         if (!wrongTags.isEmpty()) {

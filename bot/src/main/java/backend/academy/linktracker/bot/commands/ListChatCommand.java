@@ -1,0 +1,82 @@
+package backend.academy.linktracker.bot.commands;
+
+import backend.academy.linktracker.bot.client.dto.LinkResponse;
+import backend.academy.linktracker.bot.commands.states.ChatContext;
+import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
+import backend.academy.linktracker.bot.util.Parsing;
+import com.pengrad.telegrambot.model.Message;
+import com.pengrad.telegrambot.model.request.ParseMode;
+import com.pengrad.telegrambot.request.SendMessage;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class ListChatCommand implements StatelessChatCommand {
+    private final ChatContext context;
+
+    @Override
+    public void handle(@NonNull Message message) {
+        long chatId = message.chat().id();
+        String[] args = message.text().split("\\s+");
+        List<String> tags = List.of();
+        if (args.length > 1) {
+            if (Arrays.stream(args)
+                    .skip(1)
+                    .allMatch(arg -> Parsing.TAG_PATTERN.matcher(arg).find())) {
+                tags.addAll(Arrays.stream(args).skip(1).toList());
+            } else {
+                context.loggedBot().sendMessage(new SendMessage(chatId, "Неверный формат тегов"));
+                return;
+            }
+        }
+        List<LinkResponse> links;
+        try {
+            links = context.scrapperClient().findTrackedLinks(chatId).links();
+        } catch (ScrapperUpdateError e) {
+            if (e.getCode() == 404) {
+                context.loggedBot()
+                        .sendMessage(new SendMessage(chatId, "Перед использованием бота зарегистрируйтесь: /start"));
+            }
+            return;
+        }
+        links = links.stream()
+                .filter(link -> new HashSet<>(link.tags()).containsAll(tags))
+                .toList();
+        StringBuilder sb = new StringBuilder();
+        sb.append("\uD83D\uDD17 ");
+        if (links.isEmpty()) {
+            sb.append("Отслеживаемые ссылки%s отсутствуют"
+                    .formatted(tags.isEmpty() ? "" : ", удовлетворяющие критериям,"));
+        } else {
+            sb.append("Отслеживаемые ссылки:");
+            AtomicInteger i = new AtomicInteger();
+            for (var link : links) {
+                sb.append("\n%d. %s".formatted(i.incrementAndGet(), link.url()));
+                if (!link.tags().isEmpty()) {
+                    sb.append("\n    \uD83D\uDCCC %s"
+                            .formatted(link.tags().stream()
+                                    .map(tag -> "<i>" + tag + "</i>")
+                                    .collect(Collectors.joining(" ~ "))));
+                }
+            }
+        }
+        context.loggedBot().sendMessage(new SendMessage(chatId, sb.toString()).parseMode(ParseMode.HTML));
+    }
+
+    @Override
+    public String name() {
+        return "list";
+    }
+
+    @Override
+    public String description() {
+        return "Вывести список отслеживаемых ссылок";
+    }
+}
