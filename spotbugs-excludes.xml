@@ -69,4 +69,13 @@
     <Match>
         <Package name="~.*\.jmh_generated"/>
     </Match>
+
+    <!-- Protobuf/gRPC generated code -->
+    <Match>
+        <Or>
+            <Class name="~backend\.academy\.linktracker\.bot\.grpc\.Bot(\$.*)?"/>
+            <Class name="~backend\.academy\.linktracker\.scrapper\.grpc\.Scrapper(\$.*)?"/>
+            <Class name="~backend\.academy\.linktracker\..*\.grpc\..*Grpc(\$.*)?"/>
+        </Or>
+    </Match>
 </FindBugsFilter>
