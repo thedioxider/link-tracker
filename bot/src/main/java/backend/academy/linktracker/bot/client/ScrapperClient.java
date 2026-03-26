@@ -14,6 +14,8 @@ import org.springframework.web.service.annotation.PostExchange;
 
 @HttpExchange
 public interface ScrapperClient {
+    String TG_CHAT_ID = "Tg-Chat-Id";
+
     @PostExchange("/tg-chat/{id}")
     void registerChat(@PathVariable long id);
 
@@ -21,12 +23,12 @@ public interface ScrapperClient {
     void unregisterChat(@PathVariable long id);
 
     @GetExchange("/links")
-    ListLinksResponse findTrackedLinks(@RequestHeader("Tg-Chat-Id") long chatId);
+    ListLinksResponse findTrackedLinks(@RequestHeader(TG_CHAT_ID) long chatId);
 
     @PostExchange("/links")
-    LinkResponse trackLink(@RequestHeader("Tg-Chat-Id") long chatId, @RequestBody AddLinkRequest request);
+    LinkResponse trackLink(@RequestHeader(TG_CHAT_ID) long chatId, @RequestBody AddLinkRequest request);
 
     // TODO: /exit command
     @DeleteExchange("/links")
-    LinkResponse untrackLink(@RequestHeader("Tg-Chat-Id") long chatId, @RequestBody RemoveLinkRequest request);
+    LinkResponse untrackLink(@RequestHeader(TG_CHAT_ID) long chatId, @RequestBody RemoveLinkRequest request);
 }

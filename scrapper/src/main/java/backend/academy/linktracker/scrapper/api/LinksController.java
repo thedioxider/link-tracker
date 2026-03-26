@@ -22,10 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/links")
 @RequiredArgsConstructor
 public class LinksController {
+    public static final String TG_CHAT_ID = "Tg-Chat-Id";
+
     private final LinkRepository linkRepository;
 
     @GetMapping
-    public ResponseEntity<ListLinksResponse> getAllTracked(@RequestHeader("Tg-Chat-Id") long chatId) {
+    public ResponseEntity<ListLinksResponse> getAllTracked(@RequestHeader(TG_CHAT_ID) long chatId) {
         List<Link> links = linkRepository.findAllTracked(chatId);
         return ResponseEntity.ok(
                 new ListLinksResponse(links.stream().map(LinkResponse::from).toList(), links.size()));
@@ -33,14 +35,14 @@ public class LinksController {
 
     @PostMapping
     public ResponseEntity<LinkResponse> trackLink(
-            @RequestHeader("Tg-Chat-Id") long chatId, @Valid @RequestBody AddLinkRequest request) {
+            @RequestHeader(TG_CHAT_ID) long chatId, @Valid @RequestBody AddLinkRequest request) {
         Link link = linkRepository.track(chatId, request.url(), request.tags(), request.filters());
         return ResponseEntity.ok(LinkResponse.from(link));
     }
 
     @DeleteMapping
     public ResponseEntity<LinkResponse> untrackLink(
-            @RequestHeader("Tg-Chat-Id") long chatId, @Valid @RequestBody RemoveLinkRequest request) {
+            @RequestHeader(TG_CHAT_ID) long chatId, @Valid @RequestBody RemoveLinkRequest request) {
         Link link = linkRepository.untrack(chatId, request.url());
         return ResponseEntity.ok(LinkResponse.from(link));
     }
