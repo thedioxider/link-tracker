@@ -120,7 +120,11 @@ public class InMemoryRepository implements ChatRepository, LinkRepository {
     public boolean updateUrl(String url, Instant updateTime) {
         Optional<Instant> lastUpdated = getUrlLastChecked(url);
         if (updateTime == null) return false;
-        if (lastUpdated.isEmpty() || updateTime.isAfter(lastUpdated.get())) {
+        if (lastUpdated.isEmpty()) {
+            urlLastUpdated.put(url, updateTime);
+            return false;
+        }
+        if (updateTime.isAfter(lastUpdated.get())) {
             urlLastUpdated.put(url, updateTime);
             return true;
         }
