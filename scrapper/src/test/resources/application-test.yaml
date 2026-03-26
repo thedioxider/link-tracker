@@ -1,0 +1,12 @@
+app:
+  scheduler:
+    interval: PT1M
+  bot:
+    base-url: ${wiremock.server.baseUrl}
+  stackoverflow:
+    base-url: ${wiremock.server.baseUrl}
+    key: test-key
+    access-token: test-token
+  github:
+    base-url: ${wiremock.server.baseUrl}
+    token: test-token
