@@ -10,7 +10,7 @@ public class ScrapperUpdateError extends RuntimeException {
     private final String description;
     private final String exceptionName;
     private final String exceptionMessage;
-    private final List<String> stackTrace;
+    private final List<String> exceptionStackTrace;
 
     public ScrapperUpdateError(ApiErrorResponse response) {
         super(response.code() + ": " + response.description());
@@ -18,6 +18,6 @@ public class ScrapperUpdateError extends RuntimeException {
         description = response.description();
         exceptionName = response.exceptionName();
         exceptionMessage = response.exceptionMessage();
-        stackTrace = response.stacktrace();
+        exceptionStackTrace = response.stacktrace();
     }
 }

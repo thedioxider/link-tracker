@@ -72,7 +72,7 @@ public class ClientConfig {
                             .addKeyValue("response.message", scrapperUpdateError.getDescription())
                             .addKeyValue("error.name", scrapperUpdateError.getExceptionName())
                             .addKeyValue("error.message", scrapperUpdateError.getExceptionMessage())
-                            .addKeyValue("error.stacktrace", scrapperUpdateError.getStackTrace())
+                            .addKeyValue("error.stacktrace", scrapperUpdateError.getExceptionStackTrace())
                             .log(scrapperUpdateError.getMessage());
                     throw scrapperUpdateError;
                 }))

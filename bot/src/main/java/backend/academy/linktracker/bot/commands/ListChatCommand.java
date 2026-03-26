@@ -1,7 +1,8 @@
 package backend.academy.linktracker.bot.commands;
 
+import backend.academy.linktracker.bot.TelegramLoggedBot;
+import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.client.dto.LinkResponse;
-import backend.academy.linktracker.bot.commands.states.ChatContext;
 import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
 import backend.academy.linktracker.bot.util.Parsing;
 import com.pengrad.telegrambot.model.Message;
@@ -19,7 +20,8 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class ListChatCommand implements StatelessChatCommand {
-    private final ChatContext context;
+    private final TelegramLoggedBot loggedBot;
+    private final ScrapperClient scrapperClient;
 
     @Override
     public void handle(@NonNull Message message) {
@@ -32,17 +34,16 @@ public class ListChatCommand implements StatelessChatCommand {
                     .allMatch(arg -> Parsing.TAG_PATTERN.matcher(arg).find())) {
                 tags.addAll(Arrays.stream(args).skip(1).toList());
             } else {
-                context.loggedBot().sendMessage(new SendMessage(chatId, "Неверный формат тегов"));
+                loggedBot.sendMessage(new SendMessage(chatId, "Неверный формат тегов"));
                 return;
             }
         }
         List<LinkResponse> links;
         try {
-            links = context.scrapperClient().findTrackedLinks(chatId).links();
+            links = scrapperClient.findTrackedLinks(chatId).links();
         } catch (ScrapperUpdateError e) {
             if (e.getCode() == 404) {
-                context.loggedBot()
-                        .sendMessage(new SendMessage(chatId, "Перед использованием бота зарегистрируйтесь: /start"));
+                loggedBot.sendMessage(new SendMessage(chatId, "Перед использованием бота зарегистрируйтесь: /start"));
             }
             return;
         }
@@ -67,7 +68,7 @@ public class ListChatCommand implements StatelessChatCommand {
                 }
             }
         }
-        context.loggedBot().sendMessage(new SendMessage(chatId, sb.toString()).parseMode(ParseMode.HTML));
+        loggedBot.sendMessage(new SendMessage(chatId, sb.toString()).parseMode(ParseMode.HTML));
     }
 
     @Override

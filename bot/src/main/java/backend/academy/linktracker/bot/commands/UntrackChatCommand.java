@@ -1,7 +1,8 @@
 package backend.academy.linktracker.bot.commands;
 
+import backend.academy.linktracker.bot.TelegramLoggedBot;
+import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.client.dto.RemoveLinkRequest;
-import backend.academy.linktracker.bot.commands.states.ChatContext;
 import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
 import backend.academy.linktracker.bot.util.Parsing;
 import com.pengrad.telegrambot.model.Message;
@@ -16,28 +17,27 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class UntrackChatCommand implements StatelessChatCommand {
-    private final ChatContext context;
+    private final TelegramLoggedBot loggedBot;
+    private final ScrapperClient scrapperClient;
 
     @Override
     public void handle(@NonNull Message message) {
         long chatId = message.chat().id();
         String[] args = message.text().split("\\s+");
         if (args.length < 2) {
-            context.loggedBot()
-                    .sendMessage(
-                            new SendMessage(chatId, "Прикрепите ссылку к команде:\n<code>/untrack https://...</code>")
-                                    .parseMode(ParseMode.HTML));
+            loggedBot.sendMessage(
+                    new SendMessage(chatId, "Прикрепите ссылку к команде:\n<code>/untrack https://...</code>")
+                            .parseMode(ParseMode.HTML));
             return;
         }
         Optional<URI> url = Parsing.parseUrl(args[1]);
         if (url.isEmpty()) {
-            context.loggedBot().sendMessage(new SendMessage(chatId, "Неверный формат ссылки"));
+            loggedBot.sendMessage(new SendMessage(chatId, "Неверный формат ссылки"));
             return;
         }
         try {
-            context.scrapperClient()
-                    .untrackLink(chatId, new RemoveLinkRequest(url.get().toString()));
-            context.loggedBot().sendMessage(new SendMessage(chatId, "Ссылка больше не отслеживается"));
+            scrapperClient.untrackLink(chatId, new RemoveLinkRequest(url.get().toString()));
+            loggedBot.sendMessage(new SendMessage(chatId, "Ссылка больше не отслеживается"));
         } catch (ScrapperUpdateError e) {
             String errorText =
                     switch (e.getCode()) {
@@ -52,7 +52,7 @@ public class UntrackChatCommand implements StatelessChatCommand {
                         default -> null;
                     };
             if (errorText != null) {
-                context.loggedBot().sendMessage(new SendMessage(chatId, errorText).parseMode(ParseMode.HTML));
+                loggedBot.sendMessage(new SendMessage(chatId, errorText).parseMode(ParseMode.HTML));
             }
         }
     }
