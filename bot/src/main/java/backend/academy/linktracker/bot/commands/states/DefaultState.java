@@ -8,21 +8,19 @@ import backend.academy.linktracker.bot.commands.StatelessChatCommand;
 import backend.academy.linktracker.bot.commands.SubmitChatCommand;
 import backend.academy.linktracker.bot.commands.TrackChatCommand;
 import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.pengrad.telegrambot.model.Message;
 import java.util.Optional;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-@RequiredArgsConstructor
 @Slf4j
-public final class DefaultChatStateHandler implements ChatStateHandler {
-    private final ChatContext context;
-
+@JsonTypeName("DEFAULT")
+public record DefaultState() implements ChatState {
     @Override
-    public void handleMessage(Message message) {
+    public ChatState handleMessage(ChatContext context, Message message) {
         long chatId = message.chat().id();
         Optional<ChatCommand> command = context.commandRegistry().parseString(message.text());
-        if (command.isEmpty()) return;
+        if (command.isEmpty()) return this;
         log.atInfo()
                 .addKeyValue(
                         "command",
@@ -41,9 +39,10 @@ public final class DefaultChatStateHandler implements ChatStateHandler {
             }
             case StatelessChatCommand stateless -> stateless.handle(message);
             case TrackChatCommand _ -> {
-                context.stateRepository().setChatState(chatId, new TrackStateHandler(context, message));
+                return TrackLinkState.from(context, message);
             }
             case CancelChatCommand _, SubmitChatCommand _ -> {}
         }
+        return this;
     }
 }

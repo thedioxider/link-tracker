@@ -7,7 +7,4 @@ import org.springframework.stereotype.Component;
 
 @Component
 public record ChatContext(
-        ChatCommandRegistry commandRegistry,
-        ChatStateRepository stateRepository,
-        TelegramLoggedBot loggedBot,
-        ScrapperClient scrapperClient) {}
+        ChatCommandRegistry commandRegistry, TelegramLoggedBot loggedBot, ScrapperClient scrapperClient) {}

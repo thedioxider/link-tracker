@@ -13,7 +13,7 @@ import static org.mockito.Mockito.atLeast;
 
 import backend.academy.linktracker.bot.TelegramBotListener;
 import backend.academy.linktracker.bot.TelegramLoggedBot;
-import backend.academy.linktracker.bot.commands.states.ChatStateRepository;
+import backend.academy.linktracker.bot.commands.states.ChatStateDispatcher;
 import com.google.gson.Gson;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.request.SendMessage;
@@ -44,7 +44,7 @@ class BotCommandTest implements WithAssertions {
     TelegramLoggedBot telegramLoggedBot;
 
     @Autowired
-    ChatStateRepository stateRepository;
+    ChatStateDispatcher stateDispatcher;
 
     @BeforeEach
     void resetMocks() {
@@ -59,7 +59,7 @@ class BotCommandTest implements WithAssertions {
     }
 
     private void send(long chatId, String text) {
-        stateRepository.getChatState(chatId).handleMessage(msg(chatId, text));
+        stateDispatcher.dispatchMessage(chatId, msg(chatId, text));
     }
 
     private List<String> capturedTexts() {

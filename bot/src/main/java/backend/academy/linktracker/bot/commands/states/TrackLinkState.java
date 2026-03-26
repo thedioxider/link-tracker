@@ -8,6 +8,7 @@ import backend.academy.linktracker.bot.commands.SubmitChatCommand;
 import backend.academy.linktracker.bot.commands.TrackChatCommand;
 import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
 import backend.academy.linktracker.bot.util.Parsing;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.SendMessage;
@@ -16,41 +17,41 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.util.HtmlUtils;
 
 @Slf4j
-public final class TrackStateHandler implements ChatStateHandler {
-    private final ChatContext context;
+@JsonTypeName("TRACK_LINK")
+public record TrackLinkState(@Nullable URI url, Set<String> tags) implements ChatState {
+    public TrackLinkState {
+        tags = Set.copyOf(tags);
+    }
 
-    @Nullable
-    private URI url;
-
-    private final Set<String> tags = ConcurrentHashMap.newKeySet();
-
-    public TrackStateHandler(ChatContext context, Message commandMessage) {
-        this.context = context;
+    public static TrackLinkState from(ChatContext context, Message commandMessage) {
         Optional<ChatCommand> command = context.commandRegistry().parseString(commandMessage.text());
+        URI url = null;
         if (command.isEmpty() || !(command.orElseThrow() instanceof TrackChatCommand)) {
             throw new IllegalStateException("Transition to track state is not from track command");
         }
         String[] args = commandMessage.text().split("\\s+");
         if (args.length >= 2) {
-            Parsing.parseUrl(args[1]).ifPresent(value -> this.url = value);
+            url = Parsing.parseUrl(args[1]).orElse(null);
         }
+
+        TrackLinkState state = new TrackLinkState(url, new HashSet<>());
 
         long chatId = commandMessage.chat().id();
         if (url == null) {
-            sendLinkGreetingMessage(chatId);
+            state.sendLinkGreetingMessage(context, chatId);
         } else {
-            sendTagMessage(chatId);
+            state.sendTagMessage(context, chatId);
         }
+        return state;
     }
 
-    private void sendLinkGreetingMessage(long chatId) {
+    private void sendLinkGreetingMessage(ChatContext context, long chatId) {
         context.loggedBot().sendMessage(new SendMessage(chatId, """
             🔗 Отправьте отслеживаемую ссылку
 
@@ -58,7 +59,7 @@ public final class TrackStateHandler implements ChatStateHandler {
             """).parseMode(ParseMode.HTML));
     }
 
-    private void sendTagMessage(long chatId) {
+    private void sendTagMessage(ChatContext context, long chatId) {
         StringBuilder sb = new StringBuilder();
         sb.append("\uD83D\uDCCC ");
         // TODO: let user choose tags from existing ones
@@ -77,7 +78,7 @@ public final class TrackStateHandler implements ChatStateHandler {
         context.loggedBot().sendMessage(new SendMessage(chatId, sb.toString()).parseMode(ParseMode.HTML));
     }
 
-    private void trackLink(long chatId) {
+    private void trackLink(ChatContext context, long chatId) {
         if (url == null) return;
         try {
             context.scrapperClient()
@@ -89,15 +90,9 @@ public final class TrackStateHandler implements ChatStateHandler {
         } catch (ScrapperUpdateError e) {
             String errorText =
                     switch (e.getCode()) {
-                        case 404 -> {
-                            // TODO: first check if chat is registered, then handle user inputs
-                            context.stateRepository().clearChatState(chatId);
-                            yield "Перед использованием бота зарегистрируйтесь: /start";
-                        }
-                        case 409 -> {
-                            context.stateRepository().clearChatState(chatId);
-                            yield "<a href=\"%s\">Ссылка</a> уже отслеживается".formatted(url.toString());
-                        }
+                        // TODO: first check if chat is registered, then handle user inputs
+                        case 404 -> "Перед использованием бота зарегистрируйтесь: /start";
+                        case 409 -> "<a href=\"%s\">Ссылка</a> уже отслеживается".formatted(url.toString());
                         default -> null;
                     };
             if (errorText != null) {
@@ -106,12 +101,13 @@ public final class TrackStateHandler implements ChatStateHandler {
         }
     }
 
-    private void handleTags(Message message) {
+    private ChatState handleTags(ChatContext context, Message message) {
+        Set<String> updatedTags = new HashSet<>(tags);
         long chatId = message.chat().id();
         Set<String> wrongTags = new HashSet<>();
         for (String tag : message.text().strip().split("\\s*,\\s*|\\s+")) {
             if (Parsing.TAG_PATTERN.matcher(tag).find()) {
-                tags.add(tag);
+                updatedTags.add(tag);
             } else {
                 if (!tag.isBlank()) {
                     wrongTags.add(tag);
@@ -128,38 +124,35 @@ public final class TrackStateHandler implements ChatStateHandler {
                                     .collect(Collectors.joining(", "))))
                             .parseMode(ParseMode.HTML));
         }
-        sendTagMessage(chatId);
+        TrackLinkState newState = new TrackLinkState(url, updatedTags);
+        newState.sendTagMessage(context, chatId);
+        return newState;
     }
 
     @Override
-    public void handleMessage(Message message) {
+    public ChatState handleMessage(ChatContext context, Message message) {
         long chatId = message.chat().id();
         Optional<ChatCommand> command = context.commandRegistry().parseString(message.text());
         if (command.isPresent()) {
             switch (command.orElseThrow()) {
-                case StatelessChatCommand c -> {
-                    c.handle(message);
-                    context.stateRepository().clearChatState(chatId);
-                }
-                case CancelChatCommand _ -> context.stateRepository().clearChatState(chatId);
-                case TrackChatCommand _, SubmitChatCommand _ -> {
-                    trackLink(chatId);
-                    context.stateRepository().clearChatState(chatId);
-                }
+                case StatelessChatCommand c -> c.handle(message);
+                case TrackChatCommand _, SubmitChatCommand _ -> trackLink(context, chatId);
+                case CancelChatCommand _ -> {}
             }
-            return;
+            return new DefaultState();
         }
         if (url == null) {
-            Parsing.parseUrl(message.text())
-                    .ifPresentOrElse(
-                            uri -> {
-                                url = uri;
-                                sendTagMessage(chatId);
-                            },
-                            () -> context.loggedBot()
-                                    .sendMessage(new SendMessage(chatId, "Некорректный формат ссылки.")));
+            Optional<URI> parsedUri = Parsing.parseUrl(message.text());
+            if (parsedUri.isPresent()) {
+                TrackLinkState newState = new TrackLinkState(parsedUri.orElseThrow(), tags);
+                newState.sendTagMessage(context, chatId);
+                return newState;
+            } else {
+                context.loggedBot().sendMessage(new SendMessage(chatId, "Некорректный формат ссылки."));
+                return this;
+            }
         } else {
-            handleTags(message);
+            return handleTags(context, message);
         }
     }
 }

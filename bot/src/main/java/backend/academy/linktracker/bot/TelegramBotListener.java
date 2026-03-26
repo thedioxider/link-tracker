@@ -1,7 +1,7 @@
 package backend.academy.linktracker.bot;
 
 import backend.academy.linktracker.bot.commands.ChatCommandRegistry;
-import backend.academy.linktracker.bot.commands.states.ChatStateRepository;
+import backend.academy.linktracker.bot.commands.states.ChatStateDispatcher;
 import backend.academy.linktracker.bot.properties.TelegramProperties;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
@@ -28,7 +28,7 @@ public class TelegramBotListener {
     private final TelegramLoggedBot loggedBot;
     private final TelegramProperties telegramProperties;
     private final ChatCommandRegistry commandRegistry;
-    private final ChatStateRepository stateRepository;
+    private final ChatStateDispatcher stateDispatcher;
 
     @EventListener(ApplicationReadyEvent.class)
     @Order(1)
@@ -63,7 +63,7 @@ public class TelegramBotListener {
             for (Update update : updates) {
                 Message message = update.message();
                 if (message == null || message.text() == null || message.text().isBlank()) continue;
-                stateRepository.getChatState(message.chat().id()).handleMessage(message);
+                stateDispatcher.dispatchMessage(message.chat().id(), message);
             }
             return UpdatesListener.CONFIRMED_UPDATES_ALL;
         });
