@@ -1,6 +1,7 @@
 package backend.academy.linktracker.bot.commands;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.delete;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
@@ -204,6 +205,106 @@ class BotCommandTest implements WithAssertions {
 
         List<String> texts = capturedTexts();
         assertThat(texts).anyMatch(t -> t.contains("отсутствуют"));
+    }
+
+    // --- Test 7: /untrack with no URL → usage hint ---
+
+    @Test
+    void untrack_noUrl_sendsUsageHint() {
+        long chatId = 1007;
+        stubRegisterChat(chatId);
+
+        send(chatId, "/start");
+        Mockito.reset(telegramLoggedBot);
+        Mockito.when(telegramLoggedBot.sendMessage(any())).thenReturn(true);
+
+        send(chatId, "/untrack");
+
+        List<String> texts = capturedTexts();
+        assertThat(texts).anyMatch(t -> t.contains("Прикрепите ссылку"));
+    }
+
+    // --- Test 8: /untrack with invalid URL → error ---
+
+    @Test
+    void untrack_invalidUrl_sendsError() {
+        long chatId = 1008;
+        stubRegisterChat(chatId);
+
+        send(chatId, "/start");
+        Mockito.reset(telegramLoggedBot);
+        Mockito.when(telegramLoggedBot.sendMessage(any())).thenReturn(true);
+
+        send(chatId, "/untrack tbank://github.com/user/repo");
+
+        List<String> texts = capturedTexts();
+        assertThat(texts).anyMatch(t -> t.contains("Неверный формат ссылки"));
+    }
+
+    // --- Test 9: /untrack success → confirmation ---
+
+    private void stubUntrackLink() {
+        stubFor(delete(urlEqualTo("/links"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                        .withBody("""
+                        {"id": 1, "url": "https://github.com/user/repo", "tags": [], "filters": []}
+                        """)));
+    }
+
+    @Test
+    void untrack_success_sendsConfirmation() {
+        long chatId = 1009;
+        stubRegisterChat(chatId);
+        stubUntrackLink();
+
+        send(chatId, "/start");
+        Mockito.reset(telegramLoggedBot);
+        Mockito.when(telegramLoggedBot.sendMessage(any())).thenReturn(true);
+
+        send(chatId, "/untrack https://github.com/user/repo");
+
+        List<String> texts = capturedTexts();
+        assertThat(texts).anyMatch(t -> t.contains("больше не отслеживается"));
+    }
+
+    // --- Test 10: /untrack → 404 ChatNotFoundException → register hint ---
+
+    @Test
+    void untrack_chatNotFound_sendsRegisterHint() {
+        long chatId = 1010;
+        stubFor(delete(urlEqualTo("/links"))
+                .willReturn(aResponse()
+                        .withStatus(404)
+                        .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                        .withBody("""
+                        {"code": "404", "description": "Chat not found", "exceptionName": "ChatNotFoundException", "exceptionMessage": "", "stacktrace": []}
+                        """)));
+
+        send(chatId, "/untrack https://github.com/user/repo");
+
+        List<String> texts = capturedTexts();
+        assertThat(texts).anyMatch(t -> t.contains("зарегистрируйтесь"));
+    }
+
+    // --- Test 11: /untrack → 404 LinkNotTrackedException → not tracked message ---
+
+    @Test
+    void untrack_linkNotTracked_sendsNotTrackedMessage() {
+        long chatId = 1011;
+        stubFor(delete(urlEqualTo("/links"))
+                .willReturn(aResponse()
+                        .withStatus(404)
+                        .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                        .withBody("""
+                        {"code": "404", "description": "Link not tracked", "exceptionName": "LinkNotTrackedException", "exceptionMessage": "", "stacktrace": []}
+                        """)));
+
+        send(chatId, "/untrack https://github.com/user/repo");
+
+        List<String> texts = capturedTexts();
+        assertThat(texts).anyMatch(t -> t.contains("и так не отслеживается"));
     }
 
     // --- Test 6: /list <tag> → filtered list ---
