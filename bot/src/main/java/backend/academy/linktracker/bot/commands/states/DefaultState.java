@@ -18,8 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @JsonTypeName("DEFAULT")
 public record DefaultState() implements ChatState {
-    @Override
-    public ChatState handleMessage(ChatContext context, Message message) {
+    public ChatState handleMessage(ChatContext context, Message message, boolean subsequent) {
         long chatId = message.chat().id();
         Optional<ChatCommand> command = context.commandRegistry().parseString(message.text());
         if (command.isEmpty()) return this;
@@ -44,13 +43,20 @@ public record DefaultState() implements ChatState {
                 return TrackLinkState.from(context, message);
             }
             case CancelChatCommand _, SubmitChatCommand _ -> {
-                context.loggedBot().sendMessage(new SendMessage(chatId, """
-                    Но ничего не произошло...
+                if (!subsequent) {
+                    context.loggedBot().sendMessage(new SendMessage(chatId, """
+                        Но ничего не произошло...
 
-                    <b>/cancel</b> ~ Список доступных команд
-                    """).parseMode(ParseMode.HTML));
+                        <b>/cancel</b> ~ Список доступных команд
+                        """).parseMode(ParseMode.HTML));
+                }
             }
         }
         return this;
+    }
+
+    @Override
+    public ChatState handleMessage(ChatContext context, Message message) {
+        return handleMessage(context, message, false);
     }
 }
