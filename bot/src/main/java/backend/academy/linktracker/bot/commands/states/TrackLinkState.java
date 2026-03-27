@@ -3,6 +3,7 @@ package backend.academy.linktracker.bot.commands.states;
 import backend.academy.linktracker.bot.client.dto.AddLinkRequest;
 import backend.academy.linktracker.bot.commands.CancelChatCommand;
 import backend.academy.linktracker.bot.commands.ChatCommand;
+import backend.academy.linktracker.bot.commands.StatefulChatCommand;
 import backend.academy.linktracker.bot.commands.StatelessChatCommand;
 import backend.academy.linktracker.bot.commands.SubmitChatCommand;
 import backend.academy.linktracker.bot.commands.TrackChatCommand;
@@ -137,7 +138,7 @@ public record TrackLinkState(@Nullable URI url, Set<String> tags) implements Cha
             switch (command.orElseThrow()) {
                 case StatelessChatCommand c -> c.handle(message);
                 case TrackChatCommand _, SubmitChatCommand _ -> trackLink(context, chatId);
-                case CancelChatCommand _ -> {}
+                case CancelChatCommand _, StatefulChatCommand _ -> {}
             }
             return new DefaultState();
         }
