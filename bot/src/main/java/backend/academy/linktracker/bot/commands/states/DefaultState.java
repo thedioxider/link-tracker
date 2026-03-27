@@ -10,6 +10,8 @@ import backend.academy.linktracker.bot.commands.TrackChatCommand;
 import backend.academy.linktracker.bot.exception.ScrapperUpdateError;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.pengrad.telegrambot.model.Message;
+import com.pengrad.telegrambot.model.request.ParseMode;
+import com.pengrad.telegrambot.request.SendMessage;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 
@@ -41,7 +43,13 @@ public record DefaultState() implements ChatState {
             case TrackChatCommand _ -> {
                 return TrackLinkState.from(context, message);
             }
-            case CancelChatCommand _, SubmitChatCommand _ -> {}
+            case CancelChatCommand _, SubmitChatCommand _ -> {
+                context.loggedBot().sendMessage(new SendMessage(chatId, """
+                    Но ничего не произошло...
+
+                    <b>/cancel</b> ~ Список доступных команд
+                    """).parseMode(ParseMode.HTML));
+            }
         }
         return this;
     }

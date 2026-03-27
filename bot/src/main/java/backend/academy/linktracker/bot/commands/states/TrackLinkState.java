@@ -138,7 +138,8 @@ public record TrackLinkState(@Nullable URI url, Set<String> tags) implements Cha
             switch (command.orElseThrow()) {
                 case StatelessChatCommand c -> c.handle(message);
                 case TrackChatCommand _, SubmitChatCommand _ -> trackLink(context, chatId);
-                case CancelChatCommand _, StatefulChatCommand _ -> {}
+                case CancelChatCommand _, StatefulChatCommand _ ->
+                    context.loggedBot().sendMessage(new SendMessage(chatId, "Отслеживание команды отменено"));
             }
             return new DefaultState();
         }
