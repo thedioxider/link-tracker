@@ -1,14 +1,11 @@
 package backend.academy.linktracker.scrapper;
 
 import backend.academy.linktracker.scrapper.client.BotClient;
-import backend.academy.linktracker.scrapper.client.GitHubClient;
-import backend.academy.linktracker.scrapper.client.StackOverflowClient;
+import backend.academy.linktracker.scrapper.client.LinkFetchClientRegistry;
 import backend.academy.linktracker.scrapper.client.dto.LinkUpdate;
 import backend.academy.linktracker.scrapper.data.LinkRepository;
-import backend.academy.linktracker.scrapper.data.model.GitHubLink;
 import backend.academy.linktracker.scrapper.data.model.Link;
 import backend.academy.linktracker.scrapper.data.model.ParsedLink;
-import backend.academy.linktracker.scrapper.data.model.StackOverflowLink;
 import backend.academy.linktracker.scrapper.exception.BotUpdateError;
 import backend.academy.linktracker.scrapper.exception.LinkFetchError;
 import java.net.URI;
@@ -28,8 +25,7 @@ import org.springframework.web.client.RestClientException;
 @RequiredArgsConstructor
 public class LinkUpdatesScheduler {
     private final LinkRepository linkRepository;
-    private final GitHubClient gitHubClient;
-    private final StackOverflowClient stackOverflowClient;
+    private final LinkFetchClientRegistry clientRegistry;
     private final BotClient botClient;
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
@@ -44,23 +40,7 @@ public class LinkUpdatesScheduler {
         parsedLinks.forEach(e -> {
             Map<Long, Link> chatLinks = linksByUrls.get(e.getKey());
             try {
-                switch (e.getValue()) {
-                    case GitHubLink.Repo(var owner, var repo) -> {
-                        var response = gitHubClient.getRepo(owner, repo);
-                        urlUpdated(response.updatedAt(), e.getKey(), chatLinks);
-                    }
-                    // TODO: bulk StackOverflow link fetch
-                    case StackOverflowLink.Question(var id) -> {
-                        var response = stackOverflowClient.getQuestion(id);
-                        log.atDebug()
-                                .addKeyValue("rateLimit.limit", response.limit())
-                                .addKeyValue("rateLimit.remaining", response.remaining())
-                                .log("StackOverflow rate limit status");
-                        if (response.questions().isEmpty()) return;
-                        var question = response.questions().getFirst();
-                        urlUpdated(question.lastActivityDate(), e.getKey(), chatLinks);
-                    }
-                }
+                e.getValue().fetchLastUpdate(clientRegistry).ifPresent(time -> urlUpdated(time, e.getKey(), chatLinks));
             } catch (LinkFetchError | RestClientException exception) {
                 log.atWarn().addKeyValue("url", e.getKey()).log(exception.getMessage());
             }

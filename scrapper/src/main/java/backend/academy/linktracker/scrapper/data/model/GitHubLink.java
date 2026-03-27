@@ -1,10 +1,23 @@
 package backend.academy.linktracker.scrapper.data.model;
 
+import backend.academy.linktracker.scrapper.client.GitHubClient;
+import backend.academy.linktracker.scrapper.client.LinkFetchClientRegistry;
+import backend.academy.linktracker.scrapper.exception.LinkFetchError;
 import java.net.URI;
+import java.time.Instant;
 import java.util.Optional;
+import org.springframework.web.client.RestClientException;
 
 public sealed interface GitHubLink extends ParsedLink {
-    record Repo(String owner, String repo) implements GitHubLink {}
+    record Repo(String owner, String repo) implements GitHubLink {
+        @Override
+        public Optional<Instant> fetchLastUpdate(LinkFetchClientRegistry clientRegistry)
+                throws LinkFetchError, RestClientException {
+            GitHubClient client = clientRegistry.get(GitHubClient.class);
+            var response = client.getRepo(owner, repo);
+            return Optional.of(response.updatedAt());
+        }
+    }
 
     static Optional<GitHubLink> parse(URI url) {
         String[] path = url.getPath().split("/");

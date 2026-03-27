@@ -1,7 +1,11 @@
 package backend.academy.linktracker.scrapper.data.model;
 
+import backend.academy.linktracker.scrapper.client.LinkFetchClientRegistry;
+import backend.academy.linktracker.scrapper.exception.LinkFetchError;
 import java.net.URI;
+import java.time.Instant;
 import java.util.Optional;
+import org.springframework.web.client.RestClientException;
 
 public sealed interface ParsedLink permits GitHubLink, StackOverflowLink {
     static Optional<ParsedLink> parse(URI url) {
@@ -21,4 +25,7 @@ public sealed interface ParsedLink permits GitHubLink, StackOverflowLink {
             return Optional.empty();
         }
     }
+
+    Optional<Instant> fetchLastUpdate(LinkFetchClientRegistry clientRegistry)
+            throws LinkFetchError, RestClientException;
 }

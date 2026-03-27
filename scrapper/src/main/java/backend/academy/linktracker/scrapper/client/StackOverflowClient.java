@@ -6,7 +6,7 @@ import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 
 @HttpExchange
-public interface StackOverflowClient {
+public interface StackOverflowClient extends LinkFetchClient {
     @GetExchange("/questions/{id}?site={site}&key={key}")
     StackOverflowQuestionResponse getQuestion(@PathVariable long id);
 }

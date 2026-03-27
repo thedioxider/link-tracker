@@ -6,7 +6,7 @@ import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.annotation.HttpExchange;
 
 @HttpExchange
-public interface GitHubClient {
+public interface GitHubClient extends LinkFetchClient {
     @GetExchange("/repos/{owner}/{repo}")
     GitHubRepoResponse getRepo(@PathVariable String owner, @PathVariable String repo);
 }
