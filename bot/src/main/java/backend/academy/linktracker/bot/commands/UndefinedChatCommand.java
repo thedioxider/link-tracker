@@ -6,7 +6,7 @@ import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.SendMessage;
 import org.jspecify.annotations.NonNull;
 
-public final class UndefinedChatCommand implements ChatCommand {
+public final class UndefinedChatCommand implements StatelessChatCommand {
     private final String name;
     private final TelegramLoggedBot loggedBot;
 
@@ -29,12 +29,13 @@ public final class UndefinedChatCommand implements ChatCommand {
     }
 
     @Override
-    public void handle(String body, @NonNull Message message) {
+    public void handle(@NonNull Message message) {
         long chatId = message.chat().id();
-        loggedBot.sendMessage(new SendMessage(chatId, """
+        loggedBot.sendMessage(
+                new SendMessage(chatId, """
             <b>⚠️ Неизвестная команда:</b> <code>%s%s</code>
 
             Список доступных команд: /help
-            """.formatted(prefix(), name())).parseMode(ParseMode.HTML));
+            """.formatted(ChatCommandRegistry.PREFIX, name())).parseMode(ParseMode.HTML));
     }
 }

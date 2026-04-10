@@ -1,28 +1,26 @@
 package backend.academy.linktracker.bot.commands;
 
 import backend.academy.linktracker.bot.properties.TelegramProperties;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import lombok.Getter;
 import org.springframework.stereotype.Component;
 
 @Component
 public final class ChatCommandRegistry {
-    @Getter
+    public static final String PREFIX = "/";
+
     private final Map<String, ChatCommand> commands;
 
     private final TelegramProperties telegramProperties;
     private final UndefinedChatCommandFactory undefinedChatCommandFactory;
 
-    private final Set<String> prefixes = new HashSet<>();
-    private List<Pattern> commandPatterns;
+    private Pattern commandPattern;
+    private String compiledBotUsername;
 
     public ChatCommandRegistry(
             List<ChatCommand> chatCommands,
@@ -34,41 +32,47 @@ public final class ChatCommandRegistry {
                 .peek(command -> {
                     if (command.name() == null || command.name().isBlank())
                         throw new IllegalStateException("Empty delegate is illegal");
-                    prefixes.add(command.prefix());
                 })
-                .collect(Collectors.toMap(ChatCommand::name, Function.identity(), (a, b) -> {
+                .collect(Collectors.toMap(command -> command.name().toLowerCase(), Function.identity(), (a, b) -> {
                     throw new IllegalStateException("Duplicate delegate: " + a.name());
                 }));
-        this.updateCommandPatterns();
+        this.updateCommandPattern();
     }
 
-    public void updateCommandPatterns() {
-        this.commandPatterns = prefixes.stream()
-                .peek(prefix -> {
-                    if (prefix == null || prefix.isBlank())
-                        throw new IllegalStateException("Empty prefixes are not supported");
-                })
-                // Matches: {prefix}{name}[@{bot}][ {body}]
-                // e.g., "/start", "/help@MyBot", "/track@MyBot https://github.com/..."
-                .map(prefix -> Pattern.compile("^" + prefix + "(?<name>[\\w-_]+)(?:@(?<bot>"
-                        + (telegramProperties.getBotUsername() != null
-                                        && !telegramProperties.getBotUsername().isEmpty()
-                                ? telegramProperties.getBotUsername()
-                                : "[\\w-_]+")
-                        + "))?(?:\\s(?<body>.*))?$"))
-                .toList();
+    private void updateCommandPattern() {
+        String botPattern;
+        if (telegramProperties.getBotUsername() != null
+                && !telegramProperties.getBotUsername().isBlank()
+                && !telegramProperties.getBotUsername().equalsIgnoreCase(compiledBotUsername)) {
+            compiledBotUsername = telegramProperties.getBotUsername();
+            botPattern = Pattern.quote(compiledBotUsername);
+        } else if (commandPattern == null) {
+            botPattern = "[\\w-_]+";
+        } else {
+            return;
+        }
+        commandPattern = Pattern.compile(
+                "^" + PREFIX + "(?<name>[\\w-_]+)(?i:@(?<bot>" + botPattern + "))?(?:\\s(?<body>.*))?$");
     }
 
-    public Optional<ChatCommandInvocation> parseString(String s) {
-        for (Pattern pattern : commandPatterns) {
-            Matcher matcher = pattern.matcher(s);
-            if (matcher.find()) {
-                String name = matcher.group("name");
-                String body = matcher.group("body");
-                ChatCommand command = commands.getOrDefault(name, undefinedChatCommandFactory.produce(name));
-                return Optional.of(new ChatCommandInvocation(command, body));
-            }
+    private Pattern getCommandPattern() {
+        updateCommandPattern();
+        return commandPattern;
+    }
+
+    public Optional<ChatCommand> parseString(String s) {
+        if (s == null) return Optional.empty();
+        Matcher matcher = getCommandPattern().matcher(s);
+        if (matcher.find()) {
+            String name = matcher.group("name");
+            ChatCommand command = commands.getOrDefault(name.toLowerCase(), undefinedChatCommandFactory.produce(name));
+            return Optional.of(command);
         }
         return Optional.empty();
+    }
+
+    // TODO: sort commands for better navigation
+    public List<ChatCommand> getDocumentedCommands() {
+        return commands.values().stream().filter(ChatCommand::documented).toList();
     }
 }

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class InfoChatCommand implements ChatCommand {
+public class InfoChatCommand implements StatelessChatCommand {
     private final TelegramLoggedBot loggedBot;
 
     @Override
@@ -26,7 +26,7 @@ public class InfoChatCommand implements ChatCommand {
     }
 
     @Override
-    public void handle(String body, @NonNull Message message) {
+    public void handle(@NonNull Message message) {
         long chatId = message.chat().id();
         loggedBot.sendMessage(new SendMessage(chatId, """
             🕊️ ~ Made by <a href="https://t.me/diomentia">Demetrius</a> with <b>&lt;3</b>

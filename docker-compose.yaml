@@ -1,0 +1,20 @@
+services:
+  bot:
+    build:
+      dockerfile: bot/Dockerfile
+      context: .
+    environment:
+      APP_TRANSPORT: grpc
+      SCRAPPER_ADDRESS: http://scrapper:9091
+    env_file:
+      - bot/.env
+
+  scrapper:
+    build:
+      dockerfile: scrapper/Dockerfile
+      context: .
+    environment:
+      APP_TRANSPORT: grpc
+      BOT_ADDRESS: http://bot:9090
+    env_file:
+      - scrapper/.env

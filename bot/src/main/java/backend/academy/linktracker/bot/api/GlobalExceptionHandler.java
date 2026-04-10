@@ -1,0 +1,33 @@
+package backend.academy.linktracker.bot.api;
+
+import backend.academy.linktracker.bot.api.dto.ApiErrorResponse;
+import java.util.Arrays;
+import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice(basePackages = "backend.academy.linktracker.bot.api")
+@Slf4j
+public class GlobalExceptionHandler {
+    private List<String> mapStacktrace(StackTraceElement[] stackTraceElements) {
+        return Arrays.stream(stackTraceElements)
+                .map(StackTraceElement::toString)
+                .toList();
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleValidation(MethodArgumentNotValidException e) {
+        log.atWarn().log(e.getMessage());
+        return ResponseEntity.badRequest()
+                .body(new ApiErrorResponse(
+                        String.valueOf(HttpStatus.BAD_REQUEST.value()),
+                        "Invalid request format",
+                        e.getClass().getName(),
+                        e.getMessage(),
+                        mapStacktrace(e.getStackTrace())));
+    }
+}

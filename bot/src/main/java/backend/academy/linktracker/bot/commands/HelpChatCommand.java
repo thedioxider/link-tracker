@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class HelpChatCommand implements ChatCommand {
+public class HelpChatCommand implements StatelessChatCommand {
     private final TelegramLoggedBot loggedBot;
     private final ObjectProvider<ChatCommandRegistry> commandRegistry;
 
@@ -27,11 +27,11 @@ public class HelpChatCommand implements ChatCommand {
     }
 
     @Override
-    public void handle(String body, @NonNull Message message) {
+    public void handle(@NonNull Message message) {
         long chatId = message.chat().id();
-        String commandList = commandRegistry.getObject().getCommands().values().stream()
-                .map(command ->
-                        "<b>%s%s</b>\n    ~ %s".formatted(command.prefix(), command.name(), command.description()))
+        String commandList = commandRegistry.getObject().getDocumentedCommands().stream()
+                .map(command -> "<b>%s%s</b>\n    ~ %s"
+                        .formatted(ChatCommandRegistry.PREFIX, command.name(), command.description()))
                 .collect(Collectors.joining("\n"));
         loggedBot.sendMessage(new SendMessage(chatId, """
             <b>🧭 Доступные команды:</b>

@@ -1,4 +1,6 @@
 app:
+  scrapper:
+    base-url: ${wiremock.server.baseUrl}
   telegram:
     url: ${wiremock.server.baseUrl}/bot
     token: test-token

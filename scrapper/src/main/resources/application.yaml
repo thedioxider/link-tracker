@@ -4,10 +4,20 @@ server:
 spring:
   application:
     name: scrapper
+  grpc:
+    server:
+      port: 9091
 
 app:
+  transport: ${APP_TRANSPORT:rest}
+  scheduler:
+    interval: PT1M
+  bot:
+    base-url: ${BOT_ADDRESS:http://localhost:8080}
   stackoverflow:
-    key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
-    access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
+    base-url: https://api.stackexchange.com/2.3
+    key: ${STACKOVERFLOW_KEY:} # Use env variable. DO NOT KEEP TOKEN HERE
+    access-token: ${STACKOVERFLOW_ACCESS_KEY:} # Use env variable. DO NOT KEEP TOKEN HERE
   github:
-    token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+    base-url: https://api.github.com
+    token: ${GITHUB_TOKEN:} # Use env variable. DO NOT KEEP TOKEN HERE
