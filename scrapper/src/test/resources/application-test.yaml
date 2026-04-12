@@ -1,3 +1,10 @@
+spring:
+  liquibase:
+    change-log: classpath:migrations/master.xml
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
 app:
   scheduler:
     interval: PT1M
