@@ -4,8 +4,8 @@ import backend.academy.linktracker.scrapper.api.dto.AddLinkRequest;
 import backend.academy.linktracker.scrapper.api.dto.LinkResponse;
 import backend.academy.linktracker.scrapper.api.dto.ListLinksResponse;
 import backend.academy.linktracker.scrapper.api.dto.RemoveLinkRequest;
-import backend.academy.linktracker.scrapper.data.LinkRepository;
-import backend.academy.linktracker.scrapper.data.model.Link;
+import backend.academy.linktracker.scrapper.data.LinkService;
+import backend.academy.linktracker.scrapper.data.model.SubscriptionDTO;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -24,26 +24,27 @@ import org.springframework.web.bind.annotation.RestController;
 public class LinksController {
     public static final String TG_CHAT_ID = "Tg-Chat-Id";
 
-    private final LinkRepository linkRepository;
+    private final LinkService linkService;
 
     @GetMapping
     public ResponseEntity<ListLinksResponse> getAllTracked(@RequestHeader(TG_CHAT_ID) long chatId) {
-        List<Link> links = linkRepository.findAllTracked(chatId);
+        List<SubscriptionDTO> subscriptions = linkService.findAllTracked(chatId);
         return ResponseEntity.ok(
-                new ListLinksResponse(links.stream().map(LinkResponse::from).toList(), links.size()));
+                new ListLinksResponse(
+                        subscriptions.stream().map(LinkResponse::from).toList(), subscriptions.size()));
     }
 
     @PostMapping
     public ResponseEntity<LinkResponse> trackLink(
             @RequestHeader(TG_CHAT_ID) long chatId, @Valid @RequestBody AddLinkRequest request) {
-        Link link = linkRepository.track(chatId, request.url(), request.tags(), request.filters());
-        return ResponseEntity.ok(LinkResponse.from(link));
+        SubscriptionDTO subscription = linkService.track(chatId, request.url(), request.tags(), request.filters());
+        return ResponseEntity.ok(LinkResponse.from(subscription));
     }
 
     @DeleteMapping
     public ResponseEntity<LinkResponse> untrackLink(
             @RequestHeader(TG_CHAT_ID) long chatId, @Valid @RequestBody RemoveLinkRequest request) {
-        Link link = linkRepository.untrack(chatId, request.url());
-        return ResponseEntity.ok(LinkResponse.from(link));
+        SubscriptionDTO subscription = linkService.untrack(chatId, request.url());
+        return ResponseEntity.ok(LinkResponse.from(subscription));
     }
 }

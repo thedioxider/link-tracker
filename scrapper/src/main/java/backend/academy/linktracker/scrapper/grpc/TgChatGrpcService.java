@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.grpc;
 
-import backend.academy.linktracker.scrapper.data.ChatRepository;
+import backend.academy.linktracker.scrapper.data.ChatService;
 import backend.academy.linktracker.scrapper.exception.ChatAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import com.google.protobuf.Empty;
@@ -12,12 +12,12 @@ import org.springframework.grpc.server.service.GrpcService;
 @GrpcService
 @RequiredArgsConstructor
 public class TgChatGrpcService extends TgChatServiceGrpc.TgChatServiceImplBase {
-    private final ChatRepository chatRepository;
+    private final ChatService chatService;
 
     @Override
     public void registerChat(Scrapper.ChatIdRequest request, StreamObserver<Empty> responseObserver) {
         try {
-            chatRepository.register(request.getChatId());
+            chatService.register(request.getChatId());
             responseObserver.onNext(Empty.getDefaultInstance());
             responseObserver.onCompleted();
         } catch (ChatAlreadyExistsException e) {
@@ -29,7 +29,7 @@ public class TgChatGrpcService extends TgChatServiceGrpc.TgChatServiceImplBase {
     @Override
     public void unregisterChat(Scrapper.ChatIdRequest request, StreamObserver<Empty> responseObserver) {
         try {
-            chatRepository.delete(request.getChatId());
+            chatService.delete(request.getChatId());
             responseObserver.onNext(Empty.getDefaultInstance());
             responseObserver.onCompleted();
         } catch (ChatNotFoundException e) {

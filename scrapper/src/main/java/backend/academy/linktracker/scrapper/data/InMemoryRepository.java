@@ -1,133 +1,116 @@
 package backend.academy.linktracker.scrapper.data;
 
-import backend.academy.linktracker.scrapper.data.model.Link;
-import backend.academy.linktracker.scrapper.exception.ChatAlreadyExistsException;
-import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
-import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedException;
-import backend.academy.linktracker.scrapper.exception.LinkNotTrackedException;
+import backend.academy.linktracker.scrapper.data.model.ChatDTO;
+import backend.academy.linktracker.scrapper.data.model.LinkDTO;
+import backend.academy.linktracker.scrapper.data.model.SubscriptionDTO;
 import java.time.Instant;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.stream.Collectors;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@Primary
-public class InMemoryRepository implements ChatRepository, LinkRepository {
-    private final Map<Long, Map<String, Link>> chats = new ConcurrentHashMap<>();
-    private final Map<String, Instant> urlLastUpdated = new ConcurrentHashMap<>();
-    private final AtomicLong linkIdGenerator = new AtomicLong(0);
+public class InMemoryRepository implements ChatRepository, LinkRepository, SubscriptionRepository {
+    private final Map<Long, ChatDTO> chats = new ConcurrentHashMap<>();
+    private final Map<String, LinkDTO> links = new ConcurrentHashMap<>();
+    private final Map<String, SubscriptionDTO> subscriptions = new ConcurrentHashMap<>();
+
+    private static String subscriptionKey(long chatId, String url) {
+        return chatId + ":" + url;
+    }
+
+    // ChatRepository
 
     @Override
-    public boolean exists(long chatId) {
+    public ChatDTO save(long chatId) {
+        ChatDTO chat = new ChatDTO(chatId);
+        chats.put(chatId, chat);
+        return chat;
+    }
+
+    @Override
+    public Optional<ChatDTO> findByChatId(long chatId) {
+        return Optional.ofNullable(chats.get(chatId));
+    }
+
+    @Override
+    public boolean existsByChatId(long chatId) {
         return chats.containsKey(chatId);
     }
 
     @Override
-    public void register(long chatId) throws ChatAlreadyExistsException {
-        if (chats.putIfAbsent(chatId, new ConcurrentHashMap<>()) != null) {
-            throw new ChatAlreadyExistsException(chatId);
-        }
+    public void deleteByChatId(long chatId) {
+        chats.remove(chatId);
+        subscriptions.entrySet().removeIf(e -> e.getValue().chat().chatId() == chatId);
+    }
+
+    // LinkRepository
+
+    @Override
+    public LinkDTO save(String url) {
+        return links.computeIfAbsent(url, u -> new LinkDTO(u, null));
     }
 
     @Override
-    public void delete(long chatId) throws ChatNotFoundException {
-        if (chats.remove(chatId) == null) {
-            throw new ChatNotFoundException(chatId);
-        }
-    }
-
-    protected Map<String, Link> getTrackedMap(long chatId) throws ChatNotFoundException {
-        Map<String, Link> trackedLinks = chats.get(chatId);
-        if (trackedLinks == null) {
-            throw new ChatNotFoundException(chatId);
-        }
-        return trackedLinks;
-    }
-
-    protected Optional<Link> getTrackedOptional(long chatId, String url) throws ChatNotFoundException {
-        Map<String, Link> trackedLinks = getTrackedMap(chatId);
-        return Optional.ofNullable(trackedLinks.get(url));
+    public Optional<LinkDTO> findByUrl(String url) {
+        return Optional.ofNullable(links.get(url));
     }
 
     @Override
-    public boolean checkIfTracked(long chatId, String url) throws ChatNotFoundException {
-        return getTrackedOptional(chatId, url).isPresent();
+    public void deleteByUrl(String url) {
+        links.remove(url);
+        subscriptions.entrySet().removeIf(e -> e.getValue().link().url().equals(url));
     }
 
     @Override
-    public Link findTracked(long chatId, String url) throws ChatNotFoundException, LinkNotTrackedException {
-        Optional<Link> link = getTrackedOptional(chatId, url);
-        if (link.isEmpty()) {
-            throw new LinkNotTrackedException(chatId, url);
-        }
-        return link.orElseThrow();
+    public List<LinkDTO> findAll() {
+        return List.copyOf(links.values());
     }
 
     @Override
-    public List<Link> findAllTracked(long chatId) throws ChatNotFoundException {
-        return getTrackedMap(chatId).values().stream().toList();
+    public void updateLastCheckedAt(String url, Instant time) {
+        links.computeIfPresent(url, (u, link) -> new LinkDTO(u, time));
+    }
+
+    // SubscriptionRepository
+
+    @Override
+    public SubscriptionDTO save(long chatId, String url, List<String> tags, List<String> filters) {
+        LinkDTO link = links.computeIfAbsent(url, u -> new LinkDTO(u, null));
+        ChatDTO chat = chats.get(chatId);
+        SubscriptionDTO subscription = new SubscriptionDTO(chat, link, List.copyOf(tags), List.copyOf(filters));
+        subscriptions.put(subscriptionKey(chatId, url), subscription);
+        return subscription;
     }
 
     @Override
-    public Link track(long chatId, String url, List<String> tags, List<String> filters)
-            throws LinkAlreadyTrackedException, ChatNotFoundException {
-        Map<String, Link> trackedLinks = getTrackedMap(chatId);
-        Link link = new Link(linkIdGenerator.getAndIncrement(), url, tags, filters);
-        if (trackedLinks.putIfAbsent(url, link) != null) {
-            throw new LinkAlreadyTrackedException(chatId, url);
-        }
-        return link;
+    public void deleteByChatIdAndUrl(long chatId, String url) {
+        subscriptions.remove(subscriptionKey(chatId, url));
     }
 
     @Override
-    public Link untrack(long chatId, String url) throws LinkNotTrackedException, ChatNotFoundException {
-        Map<String, Link> trackedLinks = getTrackedMap(chatId);
-        Link untrackedLink = trackedLinks.remove(url);
-        if (untrackedLink == null) {
-            throw new LinkNotTrackedException(chatId, url);
-        }
-        return untrackedLink;
+    public Optional<SubscriptionDTO> findByChatIdAndUrl(long chatId, String url) {
+        return Optional.ofNullable(subscriptions.get(subscriptionKey(chatId, url)));
     }
 
     @Override
-    public Set<String> findTrackedUrls() {
-        return chats.entrySet().stream()
-                .flatMap(e -> e.getValue().keySet().stream())
-                .collect(Collectors.toSet());
+    public List<SubscriptionDTO> findAllByChatId(long chatId) {
+        return subscriptions.values().stream()
+                .filter(s -> s.chat().chatId() == chatId)
+                .toList();
     }
 
     @Override
-    public Map<String, Map<Long, Link>> findLinksByUrls() {
-        Map<String, Map<Long, Link>> result = new HashMap<>();
-        chats.forEach((chatId, links) -> links.forEach(
-                (url, link) -> result.computeIfAbsent(url, _ -> new HashMap<>()).put(chatId, link)));
-        return result;
+    public List<SubscriptionDTO> findAllByUrl(String url) {
+        return subscriptions.values().stream()
+                .filter(s -> s.link().url().equals(url))
+                .toList();
     }
 
     @Override
-    public Optional<Instant> getUrlLastChecked(String url) {
-        return Optional.ofNullable(urlLastUpdated.get(url));
-    }
-
-    @Override
-    public boolean updateUrl(String url, Instant updateTime) {
-        Optional<Instant> lastUpdated = getUrlLastChecked(url);
-        if (updateTime == null) return false;
-        if (lastUpdated.isEmpty()) {
-            urlLastUpdated.put(url, updateTime);
-            return false;
-        }
-        if (updateTime.isAfter(lastUpdated.orElseThrow())) {
-            urlLastUpdated.put(url, updateTime);
-            return true;
-        }
-        return false;
+    public boolean existsByChatIdAndUrl(long chatId, String url) {
+        return subscriptions.containsKey(subscriptionKey(chatId, url));
     }
 }

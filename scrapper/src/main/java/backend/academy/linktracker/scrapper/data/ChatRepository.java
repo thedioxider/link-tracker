@@ -1,12 +1,14 @@
 package backend.academy.linktracker.scrapper.data;
 
-import backend.academy.linktracker.scrapper.exception.ChatAlreadyExistsException;
-import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
+import backend.academy.linktracker.scrapper.data.model.ChatDTO;
+import java.util.Optional;
 
 public interface ChatRepository {
-    boolean exists(long chatId);
+    ChatDTO save(long chatId);
 
-    void register(long chatId) throws ChatAlreadyExistsException;
+    Optional<ChatDTO> findByChatId(long chatId);
 
-    void delete(long chatId) throws ChatNotFoundException;
+    boolean existsByChatId(long chatId);
+
+    void deleteByChatId(long chatId);
 }

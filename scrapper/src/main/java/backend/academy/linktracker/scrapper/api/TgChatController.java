@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.api;
 
-import backend.academy.linktracker.scrapper.data.ChatRepository;
+import backend.academy.linktracker.scrapper.data.ChatService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,17 +13,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/tg-chat")
 @RequiredArgsConstructor
 public class TgChatController {
-    private final ChatRepository chatRepository;
+    private final ChatService chatService;
 
     @PostMapping("/{id}")
     public ResponseEntity<Void> registerChat(@PathVariable long id) {
-        chatRepository.register(id);
+        chatService.register(id);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteChat(@PathVariable long id) {
-        chatRepository.delete(id);
+        chatService.delete(id);
         return ResponseEntity.ok().build();
     }
 }

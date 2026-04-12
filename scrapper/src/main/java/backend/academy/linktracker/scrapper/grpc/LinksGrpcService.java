@@ -1,7 +1,7 @@
 package backend.academy.linktracker.scrapper.grpc;
 
-import backend.academy.linktracker.scrapper.data.LinkRepository;
-import backend.academy.linktracker.scrapper.data.model.Link;
+import backend.academy.linktracker.scrapper.data.LinkService;
+import backend.academy.linktracker.scrapper.data.model.SubscriptionDTO;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.scrapper.exception.LinkNotTrackedException;
@@ -14,7 +14,7 @@ import org.springframework.grpc.server.service.GrpcService;
 @GrpcService
 @RequiredArgsConstructor
 public class LinksGrpcService extends LinksServiceGrpc.LinksServiceImplBase {
-    private final LinkRepository linkRepository;
+    private final LinkService linkService;
 
     @Override
     public void trackLink(Scrapper.TrackLinkRequest request, StreamObserver<Scrapper.LinkResponse> responseObserver) {
@@ -25,9 +25,9 @@ public class LinksGrpcService extends LinksServiceGrpc.LinksServiceImplBase {
             return;
         }
         try {
-            Link link = linkRepository.track(
+            SubscriptionDTO subscription = linkService.track(
                     request.getChatId(), request.getUrl(), request.getTagsList(), request.getFiltersList());
-            responseObserver.onNext(toProto(link));
+            responseObserver.onNext(toProto(subscription));
             responseObserver.onCompleted();
         } catch (ChatNotFoundException e) {
             responseObserver.onError(
@@ -48,8 +48,8 @@ public class LinksGrpcService extends LinksServiceGrpc.LinksServiceImplBase {
             return;
         }
         try {
-            Link link = linkRepository.untrack(request.getChatId(), request.getUrl());
-            responseObserver.onNext(toProto(link));
+            SubscriptionDTO subscription = linkService.untrack(request.getChatId(), request.getUrl());
+            responseObserver.onNext(toProto(subscription));
             responseObserver.onCompleted();
         } catch (ChatNotFoundException e) {
             responseObserver.onError(
@@ -64,10 +64,10 @@ public class LinksGrpcService extends LinksServiceGrpc.LinksServiceImplBase {
     public void findTrackedLinks(
             Scrapper.ChatIdRequest request, StreamObserver<Scrapper.ListLinksResponse> responseObserver) {
         try {
-            List<Link> links = linkRepository.findAllTracked(request.getChatId());
+            List<SubscriptionDTO> subscriptions = linkService.findAllTracked(request.getChatId());
             Scrapper.ListLinksResponse response = Scrapper.ListLinksResponse.newBuilder()
-                    .addAllLinks(links.stream().map(this::toProto).toList())
-                    .setSize(links.size())
+                    .addAllLinks(subscriptions.stream().map(this::toProto).toList())
+                    .setSize(subscriptions.size())
                     .build();
             responseObserver.onNext(response);
             responseObserver.onCompleted();
@@ -77,12 +77,12 @@ public class LinksGrpcService extends LinksServiceGrpc.LinksServiceImplBase {
         }
     }
 
-    private Scrapper.LinkResponse toProto(Link link) {
+    private Scrapper.LinkResponse toProto(SubscriptionDTO subscription) {
         return Scrapper.LinkResponse.newBuilder()
-                .setId(link.id())
-                .setUrl(link.url())
-                .addAllTags(link.tags())
-                .addAllFilters(link.filters())
+                .setId(0)
+                .setUrl(subscription.link().url())
+                .addAllTags(subscription.tags())
+                .addAllFilters(subscription.filters())
                 .build();
     }
 }
