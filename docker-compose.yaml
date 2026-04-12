@@ -7,11 +7,13 @@ services:
       APP_TRANSPORT: grpc
       SCRAPPER_ADDRESS: http://scrapper:9091
     env_file:
+      - .env
       - bot/.env
-    networks: backend
+    networks:
+      - backend
     depends_on:
-      migrations:
-        condition: service_completed_successfully
+      database:
+        condition: service_healthy
       scrapper:
 
   scrapper:
@@ -22,11 +24,13 @@ services:
       APP_TRANSPORT: grpc
       BOT_ADDRESS: http://bot:9090
     env_file:
+      - .env
       - scrapper/.env
-    networks: backend
+    networks:
+      - backend
     depends_on:
-      migrations:
-        condition: service_completed_successfully
+      database:
+        condition: service_healthy
 
   database:
     image: postgres:18-alpine
@@ -43,26 +47,11 @@ services:
       interval: 1s
       timeout: 5s
       retries: 5
-    networks: backend
-
-  migrations:
-    image: liquibase/liquibase:4.29
-    depends_on:
-      database:
-        condition: service_healthy
-    command:
-      - --searchPath=/changesets
-      - --changelog-file=master.xml
-      - --url=jdbc:postgresql://database:5432/${POSTGRES_DB}
-      - --username=${POSTGRES_USER}
-      - --password=${POSTGRES_PASSWORD}
-      - update
-    volumes:
-      - ./migrations:/changesets
-    networks: backend
+    networks:
+      - backend
 
 volumes:
   postgresql:
 
 networks:
-  - backend
+  backend:

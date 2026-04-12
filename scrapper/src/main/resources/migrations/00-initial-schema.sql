@@ -1,4 +1,4 @@
---changeset dio:init-scrapper
+--changeset dio:init
 CREATE TABLE chats (
     chat_id BIGINT PRIMARY KEY,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -28,11 +28,4 @@ CREATE TABLE subscription_filters (
     subscription_id BIGINT NOT NULL REFERENCES subscriptions(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
     PRIMARY KEY (subscription_id, name)
-);
-
-
---changeset dio:init-bot
-CREATE TABLE chat_states (
-    chat_id BIGINT PRIMARY KEY REFERENCES chats(chat_id) ON DELETE CASCADE,
-    data JSONB NOT NULL
 );
