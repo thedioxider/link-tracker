@@ -15,16 +15,14 @@ public class ChatService {
     }
 
     public void register(long chatId) throws ChatAlreadyExistsException {
-        if (chatRepository.existsByChatId(chatId)) {
+        if (chatRepository.save(chatId).isEmpty()) {
             throw new ChatAlreadyExistsException(chatId);
         }
-        chatRepository.save(chatId);
     }
 
     public void delete(long chatId) throws ChatNotFoundException {
-        if (!chatRepository.existsByChatId(chatId)) {
+        if (chatRepository.deleteByChatId(chatId).isEmpty()) {
             throw new ChatNotFoundException(chatId);
         }
-        chatRepository.deleteByChatId(chatId);
     }
 }

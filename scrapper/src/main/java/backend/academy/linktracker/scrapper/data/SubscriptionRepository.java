@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface SubscriptionRepository {
-    SubscriptionDTO save(long chatId, String url, List<String> tags, List<String> filters);
+    Optional<SubscriptionDTO> save(long chatId, String url, List<String> tags, List<String> filters);
 
-    void deleteByChatIdAndUrl(long chatId, String url);
+    Optional<SubscriptionDTO> deleteByChatIdAndUrl(long chatId, String url);
 
     Optional<SubscriptionDTO> findByChatIdAndUrl(long chatId, String url);
 

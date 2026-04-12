@@ -43,21 +43,17 @@ public class LinkService {
     public SubscriptionDTO track(long chatId, String url, List<String> tags, List<String> filters)
             throws LinkAlreadyTrackedException, ChatNotFoundException {
         requireChat(chatId);
-        if (subscriptionRepository.existsByChatIdAndUrl(chatId, url)) {
-            throw new LinkAlreadyTrackedException(chatId, url);
-        }
         linkRepository.save(url);
-        return subscriptionRepository.save(chatId, url, tags, filters);
+        return subscriptionRepository.save(chatId, url, tags, filters)
+                .orElseThrow(() -> new LinkAlreadyTrackedException(chatId, url));
     }
 
     @Transactional
     public SubscriptionDTO untrack(long chatId, String url)
             throws LinkNotTrackedException, ChatNotFoundException {
         requireChat(chatId);
-        SubscriptionDTO subscription = subscriptionRepository.findByChatIdAndUrl(chatId, url)
+        return subscriptionRepository.deleteByChatIdAndUrl(chatId, url)
                 .orElseThrow(() -> new LinkNotTrackedException(chatId, url));
-        subscriptionRepository.deleteByChatIdAndUrl(chatId, url);
-        return subscription;
     }
 
     public Set<String> findTrackedUrls() {

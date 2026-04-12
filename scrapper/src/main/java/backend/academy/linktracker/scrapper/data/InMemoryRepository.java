@@ -24,10 +24,12 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     // ChatRepository
 
     @Override
-    public ChatDTO save(long chatId) {
+    public Optional<ChatDTO> save(long chatId) {
         ChatDTO chat = new ChatDTO(chatId);
-        chats.put(chatId, chat);
-        return chat;
+        if (chats.putIfAbsent(chatId, chat) != null) {
+            return Optional.empty();
+        }
+        return Optional.of(chat);
     }
 
     @Override
@@ -41,9 +43,12 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     }
 
     @Override
-    public void deleteByChatId(long chatId) {
-        chats.remove(chatId);
-        subscriptions.entrySet().removeIf(e -> e.getValue().chat().chatId() == chatId);
+    public Optional<ChatDTO> deleteByChatId(long chatId) {
+        ChatDTO removed = chats.remove(chatId);
+        if (removed != null) {
+            subscriptions.entrySet().removeIf(e -> e.getValue().chat().chatId() == chatId);
+        }
+        return Optional.ofNullable(removed);
     }
 
     // LinkRepository
@@ -59,9 +64,12 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     }
 
     @Override
-    public void deleteByUrl(String url) {
-        links.remove(url);
-        subscriptions.entrySet().removeIf(e -> e.getValue().link().url().equals(url));
+    public Optional<LinkDTO> deleteByUrl(String url) {
+        LinkDTO removed = links.remove(url);
+        if (removed != null) {
+            subscriptions.entrySet().removeIf(e -> e.getValue().link().url().equals(url));
+        }
+        return Optional.ofNullable(removed);
     }
 
     @Override
@@ -77,17 +85,21 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     // SubscriptionRepository
 
     @Override
-    public SubscriptionDTO save(long chatId, String url, List<String> tags, List<String> filters) {
+    public Optional<SubscriptionDTO> save(long chatId, String url, List<String> tags, List<String> filters) {
+        String key = subscriptionKey(chatId, url);
+        if (subscriptions.containsKey(key)) {
+            return Optional.empty();
+        }
         LinkDTO link = links.computeIfAbsent(url, u -> new LinkDTO(u, null));
         ChatDTO chat = chats.get(chatId);
         SubscriptionDTO subscription = new SubscriptionDTO(chat, link, List.copyOf(tags), List.copyOf(filters));
-        subscriptions.put(subscriptionKey(chatId, url), subscription);
-        return subscription;
+        subscriptions.put(key, subscription);
+        return Optional.of(subscription);
     }
 
     @Override
-    public void deleteByChatIdAndUrl(long chatId, String url) {
-        subscriptions.remove(subscriptionKey(chatId, url));
+    public Optional<SubscriptionDTO> deleteByChatIdAndUrl(long chatId, String url) {
+        return Optional.ofNullable(subscriptions.remove(subscriptionKey(chatId, url)));
     }
 
     @Override

@@ -10,7 +10,7 @@ public interface LinkRepository {
 
     Optional<LinkDTO> findByUrl(String url);
 
-    void deleteByUrl(String url);
+    Optional<LinkDTO> deleteByUrl(String url);
 
     List<LinkDTO> findAll();
 
