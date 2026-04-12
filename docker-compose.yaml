@@ -8,6 +8,11 @@ services:
       SCRAPPER_ADDRESS: http://scrapper:9091
     env_file:
       - bot/.env
+    networks: backend
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      scrapper:
 
   scrapper:
     build:
@@ -18,3 +23,46 @@ services:
       BOT_ADDRESS: http://bot:9090
     env_file:
       - scrapper/.env
+    networks: backend
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+
+  database:
+    image: postgres:18-alpine
+    ports:
+      - 127.0.0.1:5432:5432
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgresql:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 1s
+      timeout: 5s
+      retries: 5
+    networks: backend
+
+  migrations:
+    image: liquibase/liquibase:4.29
+    depends_on:
+      database:
+        condition: service_healthy
+    command:
+      - --searchPath=/changesets
+      - --changelog-file=master.xml
+      - --url=jdbc:postgresql://database:5432/${POSTGRES_DB}
+      - --username=${POSTGRES_USER}
+      - --password=${POSTGRES_PASSWORD}
+      - update
+    volumes:
+      - ./migrations:/changesets
+    networks: backend
+
+volumes:
+  postgresql:
+
+networks:
+  - backend
