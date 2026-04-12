@@ -9,12 +9,11 @@ services:
     env_file:
       - .env
       - bot/.env
-    networks:
-      - backend
     depends_on:
       database:
         condition: service_healthy
       scrapper:
+        condition: service_started
 
   scrapper:
     build:
@@ -26,8 +25,6 @@ services:
     env_file:
       - .env
       - scrapper/.env
-    networks:
-      - backend
     depends_on:
       database:
         condition: service_healthy
@@ -47,11 +44,6 @@ services:
       interval: 1s
       timeout: 5s
       retries: 5
-    networks:
-      - backend
 
 volumes:
   postgresql:
-
-networks:
-  backend:

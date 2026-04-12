@@ -9,9 +9,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@ConditionalOnProperty(name = "app.database.access-type", havingValue = "INMEMORY")
 public class InMemoryRepository implements ChatRepository, LinkRepository, SubscriptionRepository {
     private final Map<Long, ChatDTO> chats = new ConcurrentHashMap<>();
     private final Map<String, LinkDTO> links = new ConcurrentHashMap<>();

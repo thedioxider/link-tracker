@@ -4,10 +4,12 @@ import backend.academy.linktracker.scrapper.data.ChatRepository;
 import backend.academy.linktracker.scrapper.data.model.ChatDTO;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@ConditionalOnProperty(name = "app.database.access-type", havingValue = "SQL")
 @RequiredArgsConstructor
 public class SqlChatRepository implements ChatRepository {
     private final JdbcClient jdbcClient;

@@ -9,10 +9,12 @@ import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@ConditionalOnProperty(name = "app.database.access-type", havingValue = "SQL")
 @RequiredArgsConstructor
 public class SqlLinkRepository implements LinkRepository {
     private final JdbcClient jdbcClient;

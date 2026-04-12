@@ -11,10 +11,12 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
+@ConditionalOnProperty(name = "app.database.access-type", havingValue = "SQL")
 @RequiredArgsConstructor
 public class SqlSubscriptionRepository implements SubscriptionRepository {
     private final JdbcClient jdbcClient;
