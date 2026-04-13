@@ -15,5 +15,7 @@ public interface SubscriptionRepository {
 
     List<SubscriptionDTO> findAllByUrl(String url);
 
+    List<Long> findChatIdsByUrl(String url);
+
     boolean existsByChatIdAndUrl(long chatId, String url);
 }

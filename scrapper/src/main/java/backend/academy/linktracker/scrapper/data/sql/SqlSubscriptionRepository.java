@@ -135,6 +135,15 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
     }
 
     @Override
+    public List<Long> findChatIdsByUrl(String url) {
+        return jdbcClient
+                .sql("SELECT s.chat_id FROM subscriptions s JOIN links l ON s.link_id = l.id WHERE l.url = :url")
+                .param("url", url)
+                .query((rs, _) -> rs.getLong("chat_id"))
+                .list();
+    }
+
+    @Override
     public List<SubscriptionDTO> findAllByUrl(String url) {
         return jdbcClient
                 .sql(SELECT_BASE + "WHERE l.url = :url")

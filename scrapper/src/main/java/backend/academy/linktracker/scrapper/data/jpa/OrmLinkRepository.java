@@ -51,8 +51,20 @@ public class OrmLinkRepository implements LinkRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<String> findAllUrls() {
+        return jpa.findAll().stream().map(LinkEntity::getUrl).toList();
+    }
+
+    @Override
     @Transactional
-    public void updateLastCheckedAt(String url, Instant time) {
-        jpa.findByUrl(url).ifPresent(entity -> entity.setLastCheckedAt(time));
+    public boolean updateLastCheckedIfNewer(String url, Instant time) {
+        return jpa.findByUrl(url)
+                .filter(e -> e.getLastCheckedAt() == null || e.getLastCheckedAt().isBefore(time))
+                .map(e -> {
+                    e.setLastCheckedAt(time);
+                    return true;
+                })
+                .orElse(false);
     }
 }

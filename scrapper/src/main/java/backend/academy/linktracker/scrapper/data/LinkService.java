@@ -7,10 +7,8 @@ import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedExceptio
 import backend.academy.linktracker.scrapper.exception.LinkNotTrackedException;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,16 +55,11 @@ public class LinkService {
     }
 
     public Set<String> findTrackedUrls() {
-        return linkRepository.findAll().stream()
-                .map(LinkDTO::url)
-                .collect(Collectors.toSet());
+        return Set.copyOf(linkRepository.findAllUrls());
     }
 
-    public Map<String, List<SubscriptionDTO>> findSubscriptionsByUrl() {
-        return linkRepository.findAll().stream()
-                .collect(Collectors.toMap(
-                        LinkDTO::url,
-                        link -> subscriptionRepository.findAllByUrl(link.url())));
+    public List<Long> findSubscriberChatIds(String url) {
+        return subscriptionRepository.findChatIdsByUrl(url);
     }
 
     public Optional<Instant> getUrlLastChecked(String url) {
@@ -74,16 +67,10 @@ public class LinkService {
     }
 
     public boolean updateUrl(String url, Instant time) {
-        Optional<LinkDTO> link = linkRepository.findByUrl(url);
-        if (link.isEmpty() || time == null) {
+        if (time == null) {
             return false;
         }
-        Instant lastChecked = link.orElseThrow().lastCheckedAt();
-        if (lastChecked == null || time.isAfter(lastChecked)) {
-            linkRepository.updateLastCheckedAt(url, time);
-            return true;
-        }
-        return false;
+        return linkRepository.updateLastCheckedIfNewer(url, time);
     }
 
     private void requireChat(long chatId) throws ChatNotFoundException {

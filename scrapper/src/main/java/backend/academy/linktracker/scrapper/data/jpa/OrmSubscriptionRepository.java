@@ -72,6 +72,12 @@ public class OrmSubscriptionRepository implements SubscriptionRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Long> findChatIdsByUrl(String url) {
+        return jpa.findChatIdsByLinkUrl(url);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public boolean existsByChatIdAndUrl(long chatId, String url) {
         return jpa.existsByChatIdAndLinkUrl(chatId, url);
     }

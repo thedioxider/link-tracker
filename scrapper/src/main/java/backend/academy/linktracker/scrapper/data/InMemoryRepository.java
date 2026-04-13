@@ -80,8 +80,21 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     }
 
     @Override
-    public void updateLastCheckedAt(String url, Instant time) {
-        links.computeIfPresent(url, (u, link) -> new LinkDTO(u, time));
+    public List<String> findAllUrls() {
+        return List.copyOf(links.keySet());
+    }
+
+    @Override
+    public boolean updateLastCheckedIfNewer(String url, Instant time) {
+        LinkDTO existing = links.get(url);
+        if (existing == null) {
+            return false;
+        }
+        if (existing.lastCheckedAt() == null || existing.lastCheckedAt().isBefore(time)) {
+            links.put(url, new LinkDTO(url, time));
+            return true;
+        }
+        return false;
     }
 
     // SubscriptionRepository
@@ -120,6 +133,14 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     public List<SubscriptionDTO> findAllByUrl(String url) {
         return subscriptions.values().stream()
                 .filter(s -> s.link().url().equals(url))
+                .toList();
+    }
+
+    @Override
+    public List<Long> findChatIdsByUrl(String url) {
+        return subscriptions.values().stream()
+                .filter(s -> s.link().url().equals(url))
+                .map(s -> s.chat().chatId())
                 .toList();
     }
 

@@ -14,5 +14,7 @@ public interface LinkRepository {
 
     List<LinkDTO> findAll();
 
-    void updateLastCheckedAt(String url, Instant time);
+    List<String> findAllUrls();
+
+    boolean updateLastCheckedIfNewer(String url, Instant time);
 }
