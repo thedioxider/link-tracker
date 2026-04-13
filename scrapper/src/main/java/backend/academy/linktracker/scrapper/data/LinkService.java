@@ -86,7 +86,16 @@ public class LinkService {
         if (time == null) {
             return false;
         }
-        return linkRepository.updateLastCheckedIfNewer(url, time);
+        Optional<Instant> lastChecked = getUrlLastChecked(url);
+        if (lastChecked.isEmpty()) {
+            linkRepository.updateLastCheckedAt(url, time);
+            return false;
+        }
+        if (time.isAfter(lastChecked.orElseThrow())) {
+            linkRepository.updateLastCheckedAt(url, time);
+            return true;
+        }
+        return false;
     }
 
     private void requireChat(long chatId) throws ChatNotFoundException {

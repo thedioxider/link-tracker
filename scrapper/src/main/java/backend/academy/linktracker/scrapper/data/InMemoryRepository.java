@@ -85,16 +85,8 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     }
 
     @Override
-    public boolean updateLastCheckedIfNewer(String url, Instant time) {
-        LinkDTO existing = links.get(url);
-        if (existing == null) {
-            return false;
-        }
-        if (existing.lastCheckedAt() == null || existing.lastCheckedAt().isBefore(time)) {
-            links.put(url, new LinkDTO(url, time));
-            return true;
-        }
-        return false;
+    public void updateLastCheckedAt(String url, Instant time) {
+        links.computeIfPresent(url, (u, link) -> new LinkDTO(u, time));
     }
 
     // SubscriptionRepository

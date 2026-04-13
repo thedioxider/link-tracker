@@ -112,27 +112,13 @@ abstract class AbstractRepositoryTest implements WithAssertions {
     }
 
     @Test
-    void updateLastCheckedIfNewer_updatesWhenNewer() {
+    void updateLastCheckedAt_updatesTimestamp() {
         String url = "https://github.com/test/update-link";
         linkRepository.save(url);
-        Instant first = Instant.parse("2026-01-01T00:00:00Z");
-        Instant second = Instant.parse("2026-01-02T00:00:00Z");
+        Instant time = Instant.parse("2026-01-01T00:00:00Z");
 
-        assertThat(linkRepository.updateLastCheckedIfNewer(url, first)).isTrue();
-        assertThat(linkRepository.updateLastCheckedIfNewer(url, second)).isTrue();
-        assertThat(linkRepository.findByUrl(url).orElseThrow().lastCheckedAt()).isEqualTo(second);
-    }
-
-    @Test
-    void updateLastCheckedIfNewer_skipsWhenOlder() {
-        String url = "https://github.com/test/skip-link";
-        linkRepository.save(url);
-        Instant newer = Instant.parse("2026-01-02T00:00:00Z");
-        Instant older = Instant.parse("2026-01-01T00:00:00Z");
-
-        linkRepository.updateLastCheckedIfNewer(url, newer);
-        assertThat(linkRepository.updateLastCheckedIfNewer(url, older)).isFalse();
-        assertThat(linkRepository.findByUrl(url).orElseThrow().lastCheckedAt()).isEqualTo(newer);
+        linkRepository.updateLastCheckedAt(url, time);
+        assertThat(linkRepository.findByUrl(url).orElseThrow().lastCheckedAt()).isEqualTo(time);
     }
 
     // SubscriptionRepository

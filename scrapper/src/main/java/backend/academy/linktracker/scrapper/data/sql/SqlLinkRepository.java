@@ -70,15 +70,11 @@ public class SqlLinkRepository implements LinkRepository {
     }
 
     @Override
-    public boolean updateLastCheckedIfNewer(String url, Instant time) {
-        int rows = jdbcClient
-                .sql("""
-                    UPDATE links SET last_checked_at = :time
-                    WHERE url = :url AND (last_checked_at IS NULL OR last_checked_at < :time)
-                    """)
+    public void updateLastCheckedAt(String url, Instant time) {
+        jdbcClient
+                .sql("UPDATE links SET last_checked_at = :time WHERE url = :url")
                 .param("time", OffsetDateTime.ofInstant(time, ZoneOffset.UTC))
                 .param("url", url)
                 .update();
-        return rows > 0;
     }
 }

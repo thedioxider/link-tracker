@@ -16,5 +16,5 @@ public interface LinkRepository {
 
     List<String> findAllUrls();
 
-    boolean updateLastCheckedIfNewer(String url, Instant time);
+    void updateLastCheckedAt(String url, Instant time);
 }
