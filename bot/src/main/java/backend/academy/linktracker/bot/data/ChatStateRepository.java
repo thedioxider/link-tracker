@@ -1,4 +1,6 @@
-package backend.academy.linktracker.bot.commands.states;
+package backend.academy.linktracker.bot.data;
+
+import backend.academy.linktracker.bot.commands.states.ChatState;
 
 import java.util.Optional;
 

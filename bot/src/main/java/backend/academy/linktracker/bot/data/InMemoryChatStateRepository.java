@@ -1,8 +1,10 @@
-package backend.academy.linktracker.bot.commands.states;
+package backend.academy.linktracker.bot.data;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+
+import backend.academy.linktracker.bot.commands.states.ChatState;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 

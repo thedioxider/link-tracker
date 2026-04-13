@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.commands.states;
 
+import backend.academy.linktracker.bot.data.ChatStateRepository;
 import com.pengrad.telegrambot.model.Message;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

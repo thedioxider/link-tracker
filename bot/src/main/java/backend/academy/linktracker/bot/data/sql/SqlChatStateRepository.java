@@ -1,15 +1,18 @@
-package backend.academy.linktracker.bot.commands.states.sql;
+package backend.academy.linktracker.bot.data.sql;
 
 import backend.academy.linktracker.bot.commands.states.ChatState;
-import backend.academy.linktracker.bot.commands.states.ChatStateRepository;
+import backend.academy.linktracker.bot.commands.states.DefaultState;
+import backend.academy.linktracker.bot.data.ChatStateRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+@Slf4j
 @Repository
 @ConditionalOnProperty(name = "app.database.access-type", havingValue = "SQL")
 @RequiredArgsConstructor
@@ -56,7 +59,8 @@ public class SqlChatStateRepository implements ChatStateRepository {
         try {
             return objectMapper.readValue(json, ChatState.class);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Failed to deserialize ChatState", e);
+            log.atWarn().addKeyValue("json", json).log("Failed to deserialize ChatState, falling back to default");
+            return new DefaultState();
         }
     }
 }
