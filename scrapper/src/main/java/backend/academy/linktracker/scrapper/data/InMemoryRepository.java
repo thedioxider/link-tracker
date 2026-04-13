@@ -105,8 +105,11 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
         if (subscriptions.containsKey(key)) {
             return Optional.empty();
         }
-        LinkDTO link = links.computeIfAbsent(url, u -> new LinkDTO(u, null));
         ChatDTO chat = chats.get(chatId);
+        if (chat == null) {
+            return Optional.empty();
+        }
+        LinkDTO link = links.computeIfAbsent(url, u -> new LinkDTO(u, null));
         SubscriptionDTO subscription = new SubscriptionDTO(chat, link, List.copyOf(tags), List.copyOf(filters));
         subscriptions.put(key, subscription);
         return Optional.of(subscription);
@@ -161,7 +164,7 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
         String key = subscriptionKey(chatId, url);
         SubscriptionDTO sub = subscriptions.get(key);
         if (sub != null && !sub.tags().contains(tag)) {
-            var tags = new java.util.ArrayList<>(sub.tags());
+            var tags = new ArrayList<>(sub.tags());
             tags.add(tag);
             subscriptions.put(key, new SubscriptionDTO(sub.chat(), sub.link(), List.copyOf(tags), sub.filters()));
         }
@@ -172,7 +175,7 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
         String key = subscriptionKey(chatId, url);
         SubscriptionDTO sub = subscriptions.get(key);
         if (sub != null) {
-            var tags = new java.util.ArrayList<>(sub.tags());
+            var tags = new ArrayList<>(sub.tags());
             tags.remove(tag);
             subscriptions.put(key, new SubscriptionDTO(sub.chat(), sub.link(), List.copyOf(tags), sub.filters()));
         }

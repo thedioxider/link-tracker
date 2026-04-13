@@ -95,6 +95,7 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
     }
 
     @Override
+    @Transactional
     public Optional<SubscriptionDTO> deleteByChatIdAndUrl(long chatId, String url) {
         Optional<SubscriptionDTO> existing = findByChatIdAndUrl(chatId, url);
         if (existing.isPresent()) {

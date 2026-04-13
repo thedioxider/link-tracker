@@ -1,7 +1,6 @@
 package backend.academy.linktracker.scrapper.data.jpa;
 
 import backend.academy.linktracker.scrapper.data.ChatRepository;
-import backend.academy.linktracker.scrapper.data.jpa.entity.ChatEntity;
 import backend.academy.linktracker.scrapper.data.model.ChatDTO;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -18,11 +17,8 @@ public class OrmChatRepository implements ChatRepository {
     @Override
     @Transactional
     public Optional<ChatDTO> save(long chatId) {
-        if (jpa.existsById(chatId)) {
-            return Optional.empty();
-        }
-        jpa.save(new ChatEntity(chatId));
-        return Optional.of(new ChatDTO(chatId));
+        int rows = jpa.insertIfAbsent(chatId);
+        return rows > 0 ? Optional.of(new ChatDTO(chatId)) : Optional.empty();
     }
 
     @Override

@@ -10,6 +10,7 @@ import org.springframework.validation.annotation.Validated;
 public record DatabaseProperties(@DefaultValue("SQL") @NonNull AccessType accessType) {
     public enum AccessType {
         SQL,
-        ORM
+        ORM,
+        INMEMORY
     }
 }

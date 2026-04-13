@@ -5,6 +5,7 @@ import backend.academy.linktracker.scrapper.data.model.ChatDTO;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -16,11 +17,14 @@ public class SqlChatRepository implements ChatRepository {
 
     @Override
     public Optional<ChatDTO> save(long chatId) {
-        int rows = jdbcClient
-                .sql("INSERT INTO chats (chat_id) VALUES (:chatId) ON CONFLICT DO NOTHING")
-                .param("chatId", chatId)
-                .update();
-        return rows > 0 ? Optional.of(new ChatDTO(chatId)) : Optional.empty();
+        try {
+            jdbcClient.sql("INSERT INTO chats (chat_id) VALUES (:chatId)")
+                    .param("chatId", chatId)
+                    .update();
+            return Optional.of(new ChatDTO(chatId));
+        } catch (DuplicateKeyException e) {
+            return Optional.empty();
+        }
     }
 
     @Override

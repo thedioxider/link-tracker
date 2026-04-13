@@ -53,7 +53,7 @@ public class OrmLinkRepository implements LinkRepository {
     @Override
     @Transactional(readOnly = true)
     public List<String> findAllUrls() {
-        return jpa.findAll().stream().map(LinkEntity::getUrl).toList();
+        return jpa.findAllUrls();
     }
 
     @Override
