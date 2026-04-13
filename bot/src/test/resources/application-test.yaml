@@ -1,4 +1,15 @@
+spring:
+  liquibase:
+    change-log: classpath:migrations/master.xml
+    database-change-log-table: bot_databasechangelog
+    database-change-log-lock-table: bot_databasechangeloglock
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
 app:
+  database:
+    access-type: SQL
   scrapper:
     base-url: ${wiremock.server.baseUrl}
   telegram:

@@ -3,8 +3,8 @@ package backend.academy.linktracker.bot.data.jpa;
 import backend.academy.linktracker.bot.commands.states.ChatState;
 import backend.academy.linktracker.bot.data.ChatStateRepository;
 import backend.academy.linktracker.bot.commands.states.DefaultState;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,7 +44,7 @@ public class OrmChatStateRepository implements ChatStateRepository {
     private String serialize(ChatState state) {
         try {
             return objectMapper.writeValueAsString(state);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Failed to serialize ChatState", e);
         }
     }
@@ -52,7 +52,7 @@ public class OrmChatStateRepository implements ChatStateRepository {
     private ChatState deserialize(String json) {
         try {
             return objectMapper.readValue(json, ChatState.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.atWarn().addKeyValue("json", json).log("Failed to deserialize ChatState, falling back to default");
             return new DefaultState();
         }
