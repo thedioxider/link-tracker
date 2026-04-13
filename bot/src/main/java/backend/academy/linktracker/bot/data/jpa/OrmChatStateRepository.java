@@ -1,16 +1,16 @@
 package backend.academy.linktracker.bot.data.jpa;
 
 import backend.academy.linktracker.bot.commands.states.ChatState;
-import backend.academy.linktracker.bot.data.ChatStateRepository;
 import backend.academy.linktracker.bot.commands.states.DefaultState;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
+import backend.academy.linktracker.bot.data.ChatStateRepository;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @Repository
@@ -24,9 +24,8 @@ public class OrmChatStateRepository implements ChatStateRepository {
     @Transactional
     public void save(long chatId, ChatState state) {
         String json = serialize(state);
-        jpa.findById(chatId).ifPresentOrElse(
-                entity -> entity.setData(json),
-                () -> jpa.save(new ChatStateEntity(chatId, json)));
+        jpa.findById(chatId)
+                .ifPresentOrElse(entity -> entity.setData(json), () -> jpa.save(new ChatStateEntity(chatId, json)));
     }
 
     @Override

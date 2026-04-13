@@ -1,6 +1,5 @@
 package backend.academy.linktracker.bot.commands;
 
-import backend.academy.linktracker.bot.TestcontainersConfiguration;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.delete;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
@@ -15,6 +14,7 @@ import static org.mockito.Mockito.atLeast;
 
 import backend.academy.linktracker.bot.TelegramBotListener;
 import backend.academy.linktracker.bot.TelegramLoggedBot;
+import backend.academy.linktracker.bot.TestcontainersConfiguration;
 import backend.academy.linktracker.bot.commands.states.ChatStateDispatcher;
 import com.google.gson.Gson;
 import com.pengrad.telegrambot.model.Message;
@@ -27,9 +27,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.wiremock.spring.EnableWireMock;

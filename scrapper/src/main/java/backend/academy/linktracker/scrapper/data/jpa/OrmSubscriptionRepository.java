@@ -61,13 +61,17 @@ public class OrmSubscriptionRepository implements SubscriptionRepository {
     @Override
     @Transactional(readOnly = true)
     public List<SubscriptionDTO> findAllByChatId(long chatId) {
-        return jpa.findAllByChatId(chatId).stream().map(OrmSubscriptionRepository::toDTO).toList();
+        return jpa.findAllByChatId(chatId).stream()
+                .map(OrmSubscriptionRepository::toDTO)
+                .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<SubscriptionDTO> findAllByUrl(String url) {
-        return jpa.findAllByLinkUrl(url).stream().map(OrmSubscriptionRepository::toDTO).toList();
+        return jpa.findAllByLinkUrl(url).stream()
+                .map(OrmSubscriptionRepository::toDTO)
+                .toList();
     }
 
     @Override
@@ -103,6 +107,7 @@ public class OrmSubscriptionRepository implements SubscriptionRepository {
     @Override
     @Transactional
     public void removeTag(long chatId, String url, String tag) {
-        jpa.findByChatIdAndLinkUrl(chatId, url).ifPresent(entity -> entity.getTags().remove(tag));
+        jpa.findByChatIdAndLinkUrl(chatId, url)
+                .ifPresent(entity -> entity.getTags().remove(tag));
     }
 }

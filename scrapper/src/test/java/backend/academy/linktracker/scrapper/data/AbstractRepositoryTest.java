@@ -33,7 +33,11 @@ abstract class AbstractRepositoryTest implements WithAssertions {
     @Test
     void saveChat_returnsChat() {
         long chatId = uniqueChatId();
-        assertThat(chatRepository.save(chatId)).isPresent().get().extracting(ChatDTO::chatId).isEqualTo(chatId);
+        assertThat(chatRepository.save(chatId))
+                .isPresent()
+                .get()
+                .extracting(ChatDTO::chatId)
+                .isEqualTo(chatId);
     }
 
     @Test
@@ -159,7 +163,8 @@ abstract class AbstractRepositoryTest implements WithAssertions {
         linkRepository.save(url);
 
         subscriptionRepository.save(chatId, url, List.of(), List.of());
-        assertThat(subscriptionRepository.save(chatId, url, List.of(), List.of())).isEmpty();
+        assertThat(subscriptionRepository.save(chatId, url, List.of(), List.of()))
+                .isEmpty();
     }
 
     @Test
@@ -178,7 +183,8 @@ abstract class AbstractRepositoryTest implements WithAssertions {
     void deleteSubscription_notExists_returnsEmpty() {
         long chatId = uniqueChatId();
         chatRepository.save(chatId);
-        assertThat(subscriptionRepository.deleteByChatIdAndUrl(chatId, "https://nonexistent.com")).isEmpty();
+        assertThat(subscriptionRepository.deleteByChatIdAndUrl(chatId, "https://nonexistent.com"))
+                .isEmpty();
     }
 
     @Test

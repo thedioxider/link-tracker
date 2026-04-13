@@ -29,9 +29,8 @@ public class LinksController {
     @GetMapping
     public ResponseEntity<ListLinksResponse> getAllTracked(@RequestHeader(TG_CHAT_ID) long chatId) {
         List<SubscriptionDTO> subscriptions = linkService.findAllTracked(chatId);
-        return ResponseEntity.ok(
-                new ListLinksResponse(
-                        subscriptions.stream().map(LinkResponse::from).toList(), subscriptions.size()));
+        return ResponseEntity.ok(new ListLinksResponse(
+                subscriptions.stream().map(LinkResponse::from).toList(), subscriptions.size()));
     }
 
     @PostMapping

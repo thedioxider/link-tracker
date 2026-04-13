@@ -37,9 +37,7 @@ public class LinkUpdatesScheduler {
 
         parsedLinks.forEach(e -> {
             try {
-                e.getValue()
-                        .fetchLastUpdate(clientRegistry)
-                        .ifPresent(time -> urlUpdated(time, e.getKey()));
+                e.getValue().fetchLastUpdate(clientRegistry).ifPresent(time -> urlUpdated(time, e.getKey()));
             } catch (LinkFetchError | RestClientException exception) {
                 log.atWarn().addKeyValue("url", e.getKey()).log(exception.getMessage());
             }

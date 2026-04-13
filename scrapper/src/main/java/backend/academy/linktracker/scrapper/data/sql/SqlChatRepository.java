@@ -18,7 +18,8 @@ public class SqlChatRepository implements ChatRepository {
     @Override
     public Optional<ChatDTO> save(long chatId) {
         try {
-            jdbcClient.sql("INSERT INTO chats (chat_id) VALUES (:chatId)")
+            jdbcClient
+                    .sql("INSERT INTO chats (chat_id) VALUES (:chatId)")
                     .param("chatId", chatId)
                     .update();
             return Optional.of(new ChatDTO(chatId));

@@ -25,10 +25,10 @@ public class LinkService {
         return subscriptionRepository.existsByChatIdAndUrl(chatId, url);
     }
 
-    public SubscriptionDTO findTracked(long chatId, String url)
-            throws ChatNotFoundException, LinkNotTrackedException {
+    public SubscriptionDTO findTracked(long chatId, String url) throws ChatNotFoundException, LinkNotTrackedException {
         requireChat(chatId);
-        return subscriptionRepository.findByChatIdAndUrl(chatId, url)
+        return subscriptionRepository
+                .findByChatIdAndUrl(chatId, url)
                 .orElseThrow(() -> new LinkNotTrackedException(chatId, url));
     }
 
@@ -57,15 +57,16 @@ public class LinkService {
             throws LinkAlreadyTrackedException, ChatNotFoundException {
         requireChat(chatId);
         linkRepository.save(url);
-        return subscriptionRepository.save(chatId, url, tags, filters)
+        return subscriptionRepository
+                .save(chatId, url, tags, filters)
                 .orElseThrow(() -> new LinkAlreadyTrackedException(chatId, url));
     }
 
     @Transactional
-    public SubscriptionDTO untrack(long chatId, String url)
-            throws LinkNotTrackedException, ChatNotFoundException {
+    public SubscriptionDTO untrack(long chatId, String url) throws LinkNotTrackedException, ChatNotFoundException {
         requireChat(chatId);
-        return subscriptionRepository.deleteByChatIdAndUrl(chatId, url)
+        return subscriptionRepository
+                .deleteByChatIdAndUrl(chatId, url)
                 .orElseThrow(() -> new LinkNotTrackedException(chatId, url));
     }
 

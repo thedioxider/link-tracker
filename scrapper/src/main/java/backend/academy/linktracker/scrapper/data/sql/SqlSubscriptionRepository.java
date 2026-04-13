@@ -9,9 +9,9 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,10 +50,7 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
                 .query((rs, _) -> rs.getString("name"))
                 .list();
         return new SubscriptionDTO(
-                new ChatDTO(row.chatId()),
-                new LinkDTO(row.url(), row.lastCheckedAt()),
-                tags,
-                filters);
+                new ChatDTO(row.chatId()), new LinkDTO(row.url(), row.lastCheckedAt()), tags, filters);
     }
 
     @Override
@@ -99,15 +96,11 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
     public Optional<SubscriptionDTO> deleteByChatIdAndUrl(long chatId, String url) {
         Optional<SubscriptionDTO> existing = findByChatIdAndUrl(chatId, url);
         if (existing.isPresent()) {
-            jdbcClient
-                    .sql("""
+            jdbcClient.sql("""
                         DELETE FROM subscriptions
                         WHERE chat_id = :chatId
                         AND link_id = (SELECT id FROM links WHERE url = :url)
-                        """)
-                    .param("chatId", chatId)
-                    .param("url", url)
-                    .update();
+                        """).param("chatId", chatId).param("url", url).update();
         }
         return existing;
     }
@@ -146,12 +139,7 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
 
     @Override
     public List<SubscriptionDTO> findAllByUrl(String url) {
-        return jdbcClient
-                .sql(SELECT_BASE + "WHERE l.url = :url")
-                .param("url", url)
-                .query(ROW_MAPPER)
-                .list()
-                .stream()
+        return jdbcClient.sql(SELECT_BASE + "WHERE l.url = :url").param("url", url).query(ROW_MAPPER).list().stream()
                 .map(this::toDTO)
                 .toList();
     }

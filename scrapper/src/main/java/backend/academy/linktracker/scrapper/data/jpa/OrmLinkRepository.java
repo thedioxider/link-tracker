@@ -24,9 +24,7 @@ public class OrmLinkRepository implements LinkRepository {
     @Override
     @Transactional
     public LinkDTO save(String url) {
-        return jpa.findByUrl(url)
-                .map(OrmLinkRepository::toDTO)
-                .orElseGet(() -> toDTO(jpa.save(new LinkEntity(url))));
+        return jpa.findByUrl(url).map(OrmLinkRepository::toDTO).orElseGet(() -> toDTO(jpa.save(new LinkEntity(url))));
     }
 
     @Override
@@ -60,7 +58,8 @@ public class OrmLinkRepository implements LinkRepository {
     @Transactional
     public boolean updateLastCheckedIfNewer(String url, Instant time) {
         return jpa.findByUrl(url)
-                .filter(e -> e.getLastCheckedAt() == null || e.getLastCheckedAt().isBefore(time))
+                .filter(e ->
+                        e.getLastCheckedAt() == null || e.getLastCheckedAt().isBefore(time))
                 .map(e -> {
                     e.setLastCheckedAt(time);
                     return true;

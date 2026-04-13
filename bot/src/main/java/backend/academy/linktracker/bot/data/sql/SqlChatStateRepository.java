@@ -3,14 +3,14 @@ package backend.academy.linktracker.bot.data.sql;
 import backend.academy.linktracker.bot.commands.states.ChatState;
 import backend.academy.linktracker.bot.commands.states.DefaultState;
 import backend.academy.linktracker.bot.data.ChatStateRepository;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @Repository
@@ -23,14 +23,10 @@ public class SqlChatStateRepository implements ChatStateRepository {
     @Override
     public void save(long chatId, ChatState state) {
         String json = serialize(state);
-        jdbcClient
-                .sql("""
+        jdbcClient.sql("""
                     INSERT INTO chat_states (chat_id, data) VALUES (:chatId, CAST(:data AS JSONB))
                     ON CONFLICT (chat_id) DO UPDATE SET data = CAST(:data AS JSONB)
-                    """)
-                .param("chatId", chatId)
-                .param("data", json)
-                .update();
+                    """).param("chatId", chatId).param("data", json).update();
     }
 
     @Override
@@ -44,7 +40,10 @@ public class SqlChatStateRepository implements ChatStateRepository {
 
     @Override
     public void deleteByChatId(long chatId) {
-        jdbcClient.sql("DELETE FROM chat_states WHERE chat_id = :chatId").param("chatId", chatId).update();
+        jdbcClient
+                .sql("DELETE FROM chat_states WHERE chat_id = :chatId")
+                .param("chatId", chatId)
+                .update();
     }
 
     private String serialize(ChatState state) {

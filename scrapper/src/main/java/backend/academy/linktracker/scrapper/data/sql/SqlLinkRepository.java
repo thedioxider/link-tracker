@@ -8,8 +8,8 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -21,15 +21,14 @@ public class SqlLinkRepository implements LinkRepository {
 
     private static final RowMapper<LinkDTO> LINK_MAPPER = (rs, _) -> {
         OffsetDateTime lastChecked = rs.getObject("last_checked_at", OffsetDateTime.class);
-        return new LinkDTO(
-                rs.getString("url"),
-                lastChecked != null ? lastChecked.toInstant() : null);
+        return new LinkDTO(rs.getString("url"), lastChecked != null ? lastChecked.toInstant() : null);
     };
 
     @Override
     public LinkDTO save(String url) {
         return jdbcClient
-                .sql("INSERT INTO links (url) VALUES (:url) ON CONFLICT (url) DO NOTHING RETURNING url, last_checked_at")
+                .sql(
+                        "INSERT INTO links (url) VALUES (:url) ON CONFLICT (url) DO NOTHING RETURNING url, last_checked_at")
                 .param("url", url)
                 .query(LINK_MAPPER)
                 .optional()
@@ -56,12 +55,18 @@ public class SqlLinkRepository implements LinkRepository {
 
     @Override
     public List<LinkDTO> findAll() {
-        return jdbcClient.sql("SELECT url, last_checked_at FROM links").query(LINK_MAPPER).list();
+        return jdbcClient
+                .sql("SELECT url, last_checked_at FROM links")
+                .query(LINK_MAPPER)
+                .list();
     }
 
     @Override
     public List<String> findAllUrls() {
-        return jdbcClient.sql("SELECT url FROM links").query((rs, _) -> rs.getString("url")).list();
+        return jdbcClient
+                .sql("SELECT url FROM links")
+                .query((rs, _) -> rs.getString("url"))
+                .list();
     }
 
     @Override
