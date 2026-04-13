@@ -38,12 +38,12 @@ public class SubscriptionEntity {
 
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "subscription_tags", joinColumns = @JoinColumn(name = "subscription_id"))
-    @Column(name = "name")
+    @Column(name = "name", nullable = false)
     private List<String> tags = new ArrayList<>();
 
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "subscription_filters", joinColumns = @JoinColumn(name = "subscription_id"))
-    @Column(name = "name")
+    @Column(name = "name", nullable = false)
     private List<String> filters = new ArrayList<>();
 
     public SubscriptionEntity(ChatEntity chat, LinkEntity link, List<String> tags, List<String> filters) {
