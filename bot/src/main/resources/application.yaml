@@ -20,6 +20,8 @@ spring:
       ddl-auto: validate
 
 app:
+  database:
+    access-type: ${ACCESS_TYPE:SQL}
   transport: ${APP_TRANSPORT:rest}
   scrapper:
     base-url: ${SCRAPPER_ADDRESS:http://localhost:8081}
