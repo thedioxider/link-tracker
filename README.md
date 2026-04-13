@@ -24,6 +24,14 @@ LinkTracker — Telegram-бот, который отслеживает изме�
 
 Создайте файлы `.env`:
 
+**`.env` (корень проекта):**
+
+```properties
+POSTGRES_DB=linktracker
+POSTGRES_USER=linktracker
+POSTGRES_PASSWORD=linktracker
+```
+
 **`bot/.env`:**
 
 ```properties
@@ -43,6 +51,14 @@ STACKOVERFLOW_ACCESS_KEY=<StackExchange access key>
 ```shell
 docker compose up --build
 ```
+
+PostgreSQL запускается автоматически через Docker Compose. Миграции выполняются при старте каждого сервиса (Liquibase).
+
+### Выбор способа работы с БД
+
+Переменная `ACCESS_TYPE` (по умолчанию `SQL`):
+- `SQL` — JdbcClient (raw SQL)
+- `ORM` — JPA/Hibernate
 
 После запуска всех сервисов вы должны увидеть лог о том, что бот запущен и слушает обновления.
 
