@@ -148,4 +148,33 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     public boolean existsByChatIdAndUrl(long chatId, String url) {
         return subscriptions.containsKey(subscriptionKey(chatId, url));
     }
+
+    @Override
+    public List<SubscriptionDTO> findAllByChatIdAndTag(long chatId, String tag) {
+        return subscriptions.values().stream()
+                .filter(s -> s.chat().chatId() == chatId && s.tags().contains(tag))
+                .toList();
+    }
+
+    @Override
+    public void addTag(long chatId, String url, String tag) {
+        String key = subscriptionKey(chatId, url);
+        SubscriptionDTO sub = subscriptions.get(key);
+        if (sub != null && !sub.tags().contains(tag)) {
+            var tags = new java.util.ArrayList<>(sub.tags());
+            tags.add(tag);
+            subscriptions.put(key, new SubscriptionDTO(sub.chat(), sub.link(), List.copyOf(tags), sub.filters()));
+        }
+    }
+
+    @Override
+    public void removeTag(long chatId, String url, String tag) {
+        String key = subscriptionKey(chatId, url);
+        SubscriptionDTO sub = subscriptions.get(key);
+        if (sub != null) {
+            var tags = new java.util.ArrayList<>(sub.tags());
+            tags.remove(tag);
+            subscriptions.put(key, new SubscriptionDTO(sub.chat(), sub.link(), List.copyOf(tags), sub.filters()));
+        }
+    }
 }

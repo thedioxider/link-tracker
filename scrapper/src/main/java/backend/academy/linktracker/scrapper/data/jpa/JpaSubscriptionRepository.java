@@ -17,4 +17,7 @@ public interface JpaSubscriptionRepository extends JpaRepository<SubscriptionEnt
 
     @Query("SELECT s.chat.id FROM SubscriptionEntity s WHERE s.link.url = :url")
     List<Long> findChatIdsByLinkUrl(String url);
+
+    @Query("SELECT s FROM SubscriptionEntity s WHERE s.chat.id = :chatId AND :tag MEMBER OF s.tags")
+    List<SubscriptionEntity> findAllByChatIdAndTagsContaining(long chatId, String tag);
 }

@@ -37,6 +37,21 @@ public class LinkService {
         return subscriptionRepository.findAllByChatId(chatId);
     }
 
+    public List<SubscriptionDTO> findAllTrackedByTag(long chatId, String tag) throws ChatNotFoundException {
+        requireChat(chatId);
+        return subscriptionRepository.findAllByChatIdAndTag(chatId, tag);
+    }
+
+    public void addTag(long chatId, String url, String tag) throws ChatNotFoundException {
+        requireChat(chatId);
+        subscriptionRepository.addTag(chatId, url, tag);
+    }
+
+    public void removeTag(long chatId, String url, String tag) throws ChatNotFoundException {
+        requireChat(chatId);
+        subscriptionRepository.removeTag(chatId, url, tag);
+    }
+
     @Transactional
     public SubscriptionDTO track(long chatId, String url, List<String> tags, List<String> filters)
             throws LinkAlreadyTrackedException, ChatNotFoundException {

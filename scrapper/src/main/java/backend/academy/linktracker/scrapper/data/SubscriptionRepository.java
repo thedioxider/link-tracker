@@ -18,4 +18,10 @@ public interface SubscriptionRepository {
     List<Long> findChatIdsByUrl(String url);
 
     boolean existsByChatIdAndUrl(long chatId, String url);
+
+    List<SubscriptionDTO> findAllByChatIdAndTag(long chatId, String tag);
+
+    void addTag(long chatId, String url, String tag);
+
+    void removeTag(long chatId, String url, String tag);
 }

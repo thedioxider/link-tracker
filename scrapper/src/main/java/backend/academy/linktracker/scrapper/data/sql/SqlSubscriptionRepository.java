@@ -156,6 +156,55 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
     }
 
     @Override
+    public List<SubscriptionDTO> findAllByChatIdAndTag(long chatId, String tag) {
+        return jdbcClient
+                .sql(SELECT_BASE + """
+                    WHERE s.chat_id = :chatId
+                    AND EXISTS (SELECT 1 FROM subscription_tags st WHERE st.subscription_id = s.id AND st.name = :tag)
+                    """)
+                .param("chatId", chatId)
+                .param("tag", tag)
+                .query(ROW_MAPPER)
+                .list()
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    @Override
+    public void addTag(long chatId, String url, String tag) {
+        jdbcClient
+                .sql("""
+                    INSERT INTO subscription_tags (subscription_id, name)
+                    SELECT s.id, :tag FROM subscriptions s
+                    JOIN links l ON s.link_id = l.id
+                    WHERE s.chat_id = :chatId AND l.url = :url
+                    ON CONFLICT DO NOTHING
+                    """)
+                .param("chatId", chatId)
+                .param("url", url)
+                .param("tag", tag)
+                .update();
+    }
+
+    @Override
+    public void removeTag(long chatId, String url, String tag) {
+        jdbcClient
+                .sql("""
+                    DELETE FROM subscription_tags
+                    WHERE subscription_id = (
+                        SELECT s.id FROM subscriptions s
+                        JOIN links l ON s.link_id = l.id
+                        WHERE s.chat_id = :chatId AND l.url = :url
+                    ) AND name = :tag
+                    """)
+                .param("chatId", chatId)
+                .param("url", url)
+                .param("tag", tag)
+                .update();
+    }
+
+    @Override
     public boolean existsByChatIdAndUrl(long chatId, String url) {
         return jdbcClient
                 .sql("""

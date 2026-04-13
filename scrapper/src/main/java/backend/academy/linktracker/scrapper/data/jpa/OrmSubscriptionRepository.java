@@ -81,4 +81,28 @@ public class OrmSubscriptionRepository implements SubscriptionRepository {
     public boolean existsByChatIdAndUrl(long chatId, String url) {
         return jpa.existsByChatIdAndLinkUrl(chatId, url);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SubscriptionDTO> findAllByChatIdAndTag(long chatId, String tag) {
+        return jpa.findAllByChatIdAndTagsContaining(chatId, tag).stream()
+                .map(OrmSubscriptionRepository::toDTO)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public void addTag(long chatId, String url, String tag) {
+        jpa.findByChatIdAndLinkUrl(chatId, url).ifPresent(entity -> {
+            if (!entity.getTags().contains(tag)) {
+                entity.getTags().add(tag);
+            }
+        });
+    }
+
+    @Override
+    @Transactional
+    public void removeTag(long chatId, String url, String tag) {
+        jpa.findByChatIdAndLinkUrl(chatId, url).ifPresent(entity -> entity.getTags().remove(tag));
+    }
 }
