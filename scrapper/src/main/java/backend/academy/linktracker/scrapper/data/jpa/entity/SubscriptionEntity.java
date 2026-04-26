@@ -17,6 +17,8 @@ import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 @Entity
 @Table(name = "subscriptions", uniqueConstraints = @UniqueConstraint(columnNames = {"chat_id", "link_id"}))
@@ -39,11 +41,13 @@ public class SubscriptionEntity {
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "subscription_tags", joinColumns = @JoinColumn(name = "subscription_id"))
     @Column(name = "name", nullable = false)
+    @Fetch(FetchMode.SUBSELECT)
     private List<String> tags = new ArrayList<>();
 
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "subscription_filters", joinColumns = @JoinColumn(name = "subscription_id"))
     @Column(name = "name", nullable = false)
+    @Fetch(FetchMode.SUBSELECT)
     private List<String> filters = new ArrayList<>();
 
     public SubscriptionEntity(ChatEntity chat, LinkEntity link, List<String> tags, List<String> filters) {
