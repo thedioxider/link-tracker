@@ -4,7 +4,6 @@ import backend.academy.linktracker.scrapper.data.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.data.model.ChatDTO;
 import backend.academy.linktracker.scrapper.data.model.LinkDTO;
 import backend.academy.linktracker.scrapper.data.model.SubscriptionDTO;
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -21,37 +20,24 @@ import org.springframework.transaction.annotation.Transactional;
 public class SqlSubscriptionRepository implements SubscriptionRepository {
     private final JdbcClient jdbcClient;
 
-    private record SubscriptionRow(long subscriptionId, long chatId, String url, Instant lastCheckedAt) {}
-
-    private static final RowMapper<SubscriptionRow> ROW_MAPPER = (rs, _) -> {
+    private static final RowMapper<SubscriptionDTO> ROW_MAPPER = (rs, _) -> {
         OffsetDateTime lastChecked = rs.getObject("last_checked_at", OffsetDateTime.class);
-        return new SubscriptionRow(
-                rs.getLong("subscription_id"),
-                rs.getLong("chat_id"),
-                rs.getString("url"),
-                lastChecked != null ? lastChecked.toInstant() : null);
+        String[] tags = (String[]) rs.getArray("tags").getArray();
+        String[] filters = (String[]) rs.getArray("filters").getArray();
+        return new SubscriptionDTO(
+                new ChatDTO(rs.getLong("chat_id")),
+                new LinkDTO(rs.getString("url"), lastChecked != null ? lastChecked.toInstant() : null),
+                List.of(tags),
+                List.of(filters));
     };
 
     private static final String SELECT_BASE = """
-            SELECT s.id AS subscription_id, s.chat_id, l.url, l.last_checked_at
+            SELECT s.chat_id, l.url, l.last_checked_at,
+                   COALESCE((SELECT array_agg(name) FROM subscription_tags WHERE subscription_id = s.id), '{}') AS tags,
+                   COALESCE((SELECT array_agg(name) FROM subscription_filters WHERE subscription_id = s.id), '{}') AS filters
             FROM subscriptions s
             JOIN links l ON s.link_id = l.id
             """;
-
-    private SubscriptionDTO toDTO(SubscriptionRow row) {
-        List<String> tags = jdbcClient
-                .sql("SELECT name FROM subscription_tags WHERE subscription_id = :id")
-                .param("id", row.subscriptionId())
-                .query((rs, _) -> rs.getString("name"))
-                .list();
-        List<String> filters = jdbcClient
-                .sql("SELECT name FROM subscription_filters WHERE subscription_id = :id")
-                .param("id", row.subscriptionId())
-                .query((rs, _) -> rs.getString("name"))
-                .list();
-        return new SubscriptionDTO(
-                new ChatDTO(row.chatId()), new LinkDTO(row.url(), row.lastCheckedAt()), tags, filters);
-    }
 
     @Override
     @Transactional
@@ -112,8 +98,7 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
                 .param("chatId", chatId)
                 .param("url", url)
                 .query(ROW_MAPPER)
-                .optional()
-                .map(this::toDTO);
+                .optional();
     }
 
     @Override
@@ -122,10 +107,7 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
                 .sql(SELECT_BASE + "WHERE s.chat_id = :chatId")
                 .param("chatId", chatId)
                 .query(ROW_MAPPER)
-                .list()
-                .stream()
-                .map(this::toDTO)
-                .toList();
+                .list();
     }
 
     @Override
@@ -139,9 +121,11 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
 
     @Override
     public List<SubscriptionDTO> findAllByUrl(String url) {
-        return jdbcClient.sql(SELECT_BASE + "WHERE l.url = :url").param("url", url).query(ROW_MAPPER).list().stream()
-                .map(this::toDTO)
-                .toList();
+        return jdbcClient
+                .sql(SELECT_BASE + "WHERE l.url = :url")
+                .param("url", url)
+                .query(ROW_MAPPER)
+                .list();
     }
 
     @Override
@@ -154,10 +138,7 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
                 .param("chatId", chatId)
                 .param("tag", tag)
                 .query(ROW_MAPPER)
-                .list()
-                .stream()
-                .map(this::toDTO)
-                .toList();
+                .list();
     }
 
     @Override
