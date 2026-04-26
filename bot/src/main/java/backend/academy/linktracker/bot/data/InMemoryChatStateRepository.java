@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
+@Deprecated
 @Repository
 @ConditionalOnProperty(name = "app.database.access-type", havingValue = "INMEMORY")
 public class InMemoryChatStateRepository implements ChatStateRepository {
