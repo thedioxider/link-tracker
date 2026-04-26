@@ -1,28 +1,24 @@
 package backend.academy.linktracker.bot.data.sql;
 
 import backend.academy.linktracker.bot.commands.states.ChatState;
-import backend.academy.linktracker.bot.commands.states.DefaultState;
+import backend.academy.linktracker.bot.commands.states.ChatStateJsonMapper;
 import backend.academy.linktracker.bot.data.ChatStateRepository;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 
-@Slf4j
 @Repository
 @ConditionalOnProperty(name = "app.database.access-type", havingValue = "SQL")
 @RequiredArgsConstructor
 public class SqlChatStateRepository implements ChatStateRepository {
     private final JdbcClient jdbcClient;
-    private final ObjectMapper objectMapper;
+    private final ChatStateJsonMapper stateMapper;
 
     @Override
     public void save(long chatId, ChatState state) {
-        String json = serialize(state);
+        String json = stateMapper.serialize(state);
         jdbcClient.sql("""
                     INSERT INTO chat_states (chat_id, data) VALUES (:chatId, CAST(:data AS JSONB))
                     ON CONFLICT (chat_id) DO UPDATE SET data = CAST(:data AS JSONB)
@@ -34,7 +30,7 @@ public class SqlChatStateRepository implements ChatStateRepository {
         return jdbcClient
                 .sql("SELECT data FROM chat_states WHERE chat_id = :chatId")
                 .param("chatId", chatId)
-                .query((rs, _) -> deserialize(rs.getString("data")))
+                .query((rs, _) -> stateMapper.deserialize(rs.getString("data")))
                 .optional();
     }
 
@@ -44,22 +40,5 @@ public class SqlChatStateRepository implements ChatStateRepository {
                 .sql("DELETE FROM chat_states WHERE chat_id = :chatId")
                 .param("chatId", chatId)
                 .update();
-    }
-
-    private String serialize(ChatState state) {
-        try {
-            return objectMapper.writeValueAsString(state);
-        } catch (JacksonException e) {
-            throw new IllegalStateException("Failed to serialize ChatState", e);
-        }
-    }
-
-    private ChatState deserialize(String json) {
-        try {
-            return objectMapper.readValue(json, ChatState.class);
-        } catch (JacksonException e) {
-            log.atWarn().addKeyValue("json", json).log("Failed to deserialize ChatState, falling back to default");
-            return new DefaultState();
-        }
     }
 }
