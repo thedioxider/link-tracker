@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.springframework.web.client.RestClientException;
 
 public sealed interface ParsedLink permits GitHubLink, StackOverflowLink {
+    record LinkUpdateContent(LinkState newState, String description) {}
     static Optional<ParsedLink> parse(URI url) {
         if ("github.com".equalsIgnoreCase(url.getHost())) {
             return GitHubLink.parse(url).map(link -> (ParsedLink) link);
@@ -26,6 +27,7 @@ public sealed interface ParsedLink permits GitHubLink, StackOverflowLink {
         }
     }
 
-    Optional<Instant> fetchLastUpdate(LinkFetchClientRegistry clientRegistry)
+    Optional<LinkUpdateContent> fetchLastUpdate(
+            LinkFetchClientRegistry clientRegistry, Instant lastCheckedAt, LinkState state)
             throws LinkFetchError, RestClientException;
 }

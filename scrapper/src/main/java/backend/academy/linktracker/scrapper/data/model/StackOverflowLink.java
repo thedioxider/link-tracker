@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.data.model;
 import backend.academy.linktracker.scrapper.client.LinkFetchClientRegistry;
 import backend.academy.linktracker.scrapper.client.StackOverflowClient;
 import backend.academy.linktracker.scrapper.exception.LinkFetchError;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import java.net.URI;
 import java.time.Instant;
 import java.util.Optional;
@@ -10,6 +11,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.client.RestClientException;
 
 public sealed interface StackOverflowLink extends ParsedLink {
+    @JsonTypeName("stackoverflow")
+    record State(long lastAnswerId, long lastCommentId) implements LinkState {}
+
     // TODO: bulk StackOverflow link fetch
     @Slf4j
     record Question(long id) implements StackOverflowLink {

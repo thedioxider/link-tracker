@@ -3,12 +3,16 @@ package backend.academy.linktracker.scrapper.data.model;
 import backend.academy.linktracker.scrapper.client.GitHubClient;
 import backend.academy.linktracker.scrapper.client.LinkFetchClientRegistry;
 import backend.academy.linktracker.scrapper.exception.LinkFetchError;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import java.net.URI;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.web.client.RestClientException;
 
 public sealed interface GitHubLink extends ParsedLink {
+    @JsonTypeName("github")
+    record State(long lastIssueNumber, long lastPrNumber) implements LinkState {}
+
     record Repo(String owner, String repo) implements GitHubLink {
         @Override
         public Optional<Instant> fetchLastUpdate(LinkFetchClientRegistry clientRegistry)
