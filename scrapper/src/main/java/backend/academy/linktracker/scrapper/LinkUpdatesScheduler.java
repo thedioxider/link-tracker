@@ -10,7 +10,9 @@ import backend.academy.linktracker.scrapper.properties.SchedulerProperties;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,12 +23,24 @@ import org.springframework.web.client.RestClientException;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class LinkUpdatesScheduler {
     private final LinkService linkService;
     private final LinkFetchClientRegistry clientRegistry;
     private final NotificationSender notificationSender;
     private final SchedulerProperties schedulerProperties;
+    private final ExecutorService executor;
+
+    public LinkUpdatesScheduler(
+            LinkService linkService,
+            LinkFetchClientRegistry clientRegistry,
+            NotificationSender notificationSender,
+            SchedulerProperties schedulerProperties) {
+        this.linkService = linkService;
+        this.clientRegistry = clientRegistry;
+        this.notificationSender = notificationSender;
+        this.schedulerProperties = schedulerProperties;
+        this.executor = Executors.newFixedThreadPool(schedulerProperties.threadPoolSize());
+    }
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
     void checkLinksForUpdates() {
@@ -34,7 +48,10 @@ public class LinkUpdatesScheduler {
         Slice<LinkDTO> batch;
         do {
             batch = linkService.findTrackedLinksBatch(page);
-            batch.forEach(this::checkLink);
+            var futures = batch.getContent().stream()
+                    .map(link -> CompletableFuture.runAsync(() -> checkLink(link), executor))
+                    .toArray(CompletableFuture[]::new);
+            CompletableFuture.allOf(futures).join();
             page = batch.nextPageable();
         } while (batch.hasNext());
     }

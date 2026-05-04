@@ -10,4 +10,4 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "app.scheduler")
 @Validated
 public record SchedulerProperties(
-        @NonNull Duration interval, @Min(50) @Max(500) int batchSize) {}
+        @NonNull Duration interval, @Min(50) @Max(500) int batchSize, @Min(1) @Max(64) int threadPoolSize) {}

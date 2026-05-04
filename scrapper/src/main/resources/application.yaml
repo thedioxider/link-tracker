@@ -24,6 +24,7 @@ app:
   scheduler:
     interval: PT1M
     batch-size: 100
+    thread-pool-size: 4
   bot:
     base-url: ${BOT_ADDRESS:http://localhost:8080}
   stackoverflow:
