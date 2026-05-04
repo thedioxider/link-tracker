@@ -58,7 +58,7 @@ public sealed interface StackOverflowLink extends ParsedLink {
                     .formatted(
                             HtmlUtils.htmlEscape(questionTitle),
                             HtmlUtils.htmlEscape(answer.owner().displayName()),
-                            ParsedLink.TIMESTAMP_FMT.format(answer.creationDate()),
+                            TIMESTAMP_FMT.format(answer.creationDate()),
                             preview);
         }
     }

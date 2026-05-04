@@ -50,7 +50,7 @@ public sealed interface GitHubLink extends ParsedLink {
                             item.number(),
                             HtmlUtils.htmlEscape(item.title()),
                             HtmlUtils.htmlEscape(item.user().login()),
-                            ParsedLink.TIMESTAMP_FMT.format(item.createdAt()),
+                            TIMESTAMP_FMT.format(item.createdAt()),
                             preview);
         }
     }
