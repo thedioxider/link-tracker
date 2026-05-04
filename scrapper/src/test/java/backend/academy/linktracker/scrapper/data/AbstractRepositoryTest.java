@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.data;
 
 import backend.academy.linktracker.scrapper.TestcontainersConfiguration;
 import backend.academy.linktracker.scrapper.data.model.ChatDTO;
+import backend.academy.linktracker.scrapper.data.model.GitHubLink;
 import backend.academy.linktracker.scrapper.data.model.LinkDTO;
 import backend.academy.linktracker.scrapper.data.model.SubscriptionDTO;
 import java.time.Instant;
@@ -112,13 +113,16 @@ abstract class AbstractRepositoryTest implements WithAssertions {
     }
 
     @Test
-    void updateLastCheckedAt_updatesTimestamp() {
+    void updateLinkState_updatesTimestampAndState() {
         String url = "https://github.com/test/update-link";
         linkRepository.save(url);
         Instant time = Instant.parse("2026-01-01T00:00:00Z");
+        var state = new GitHubLink.State(42L);
 
-        linkRepository.updateLastCheckedAt(url, time);
-        assertThat(linkRepository.findByUrl(url).orElseThrow().lastCheckedAt()).isEqualTo(time);
+        linkRepository.updateLinkState(url, time, state);
+        LinkDTO link = linkRepository.findByUrl(url).orElseThrow();
+        assertThat(link.lastCheckedAt()).isEqualTo(time);
+        assertThat(link.state()).isEqualTo(state);
     }
 
     // SubscriptionRepository

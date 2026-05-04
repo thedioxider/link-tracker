@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.data;
 
 import backend.academy.linktracker.scrapper.data.model.ChatDTO;
 import backend.academy.linktracker.scrapper.data.model.LinkDTO;
+import backend.academy.linktracker.scrapper.data.model.LinkState;
 import backend.academy.linktracker.scrapper.data.model.SubscriptionDTO;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -58,7 +59,7 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
 
     @Override
     public LinkDTO save(String url) {
-        return links.computeIfAbsent(url, u -> new LinkDTO(u, null));
+        return links.computeIfAbsent(url, u -> new LinkDTO(u, null, null));
     }
 
     @Override
@@ -86,8 +87,8 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     }
 
     @Override
-    public void updateLastCheckedAt(String url, Instant time) {
-        links.computeIfPresent(url, (u, link) -> new LinkDTO(u, time));
+    public void updateLinkState(String url, Instant lastCheckedAt, LinkState state) {
+        links.computeIfPresent(url, (u, link) -> new LinkDTO(u, lastCheckedAt, state));
     }
 
     // SubscriptionRepository
@@ -102,7 +103,7 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
         if (chat == null) {
             return Optional.empty();
         }
-        LinkDTO link = links.computeIfAbsent(url, u -> new LinkDTO(u, null));
+        LinkDTO link = links.computeIfAbsent(url, u -> new LinkDTO(u, null, null));
         SubscriptionDTO subscription = new SubscriptionDTO(chat, link, List.copyOf(tags), List.copyOf(filters));
         subscriptions.put(key, subscription);
         return Optional.of(subscription);

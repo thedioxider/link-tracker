@@ -2,33 +2,59 @@ package backend.academy.linktracker.scrapper.data.model;
 
 import backend.academy.linktracker.scrapper.client.LinkFetchClientRegistry;
 import backend.academy.linktracker.scrapper.client.StackOverflowClient;
+import backend.academy.linktracker.scrapper.client.dto.StackOverflowAnswerResponse.Answer;
 import backend.academy.linktracker.scrapper.exception.LinkFetchError;
-import com.fasterxml.jackson.annotation.JsonTypeName;
 import java.net.URI;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.client.RestClientException;
 
 public sealed interface StackOverflowLink extends ParsedLink {
-    @JsonTypeName("stackoverflow")
     record State(long lastAnswerId, long lastCommentId) implements LinkState {}
 
-    // TODO: bulk StackOverflow link fetch
+    // TODO: bulk StackOverflow link fetch — batch question IDs into one /questions/{ids} call
     @Slf4j
     record Question(long id) implements StackOverflowLink {
         @Override
-        public Optional<Instant> fetchLastUpdate(LinkFetchClientRegistry clientRegistry)
+        public List<ParsedLink.LinkUpdateContent> fetchLastUpdate(
+                LinkFetchClientRegistry clientRegistry, Instant lastCheckedAt, @Nullable LinkState state)
                 throws LinkFetchError, RestClientException {
             StackOverflowClient client = clientRegistry.get(StackOverflowClient.class);
-            var response = client.getQuestion(id);
+
+            var questionResponse = client.getQuestion(id);
             log.atDebug()
-                    .addKeyValue("rateLimit.limit", response.limit())
-                    .addKeyValue("rateLimit.remaining", response.remaining())
+                    .addKeyValue("rateLimit.limit", questionResponse.limit())
+                    .addKeyValue("rateLimit.remaining", questionResponse.remaining())
                     .log("StackOverflow rate limit status");
-            if (response.questions().isEmpty()) return Optional.empty();
-            var question = response.questions().getFirst();
-            return Optional.of(question.lastActivityDate());
+            if (questionResponse.questions().isEmpty()) return List.of();
+            String questionTitle = questionResponse.questions().getFirst().title();
+
+            var allAnswers = client.getAnswers(id).answers();
+            List<Answer> newAnswers = state instanceof State s
+                    ? allAnswers.stream()
+                            .filter(a -> a.answerId() > s.lastAnswerId())
+                            .toList()
+                    : allAnswers;
+
+            if (newAnswers.isEmpty()) return List.of();
+
+            long newLastAnswerId =
+                    newAnswers.stream().mapToLong(Answer::answerId).max().orElseThrow();
+            State newState = new State(newLastAnswerId, 0L);
+
+            return newAnswers.stream()
+                    .map(a -> new ParsedLink.LinkUpdateContent(newState, describe(a, questionTitle)))
+                    .toList();
+        }
+
+        private static String describe(Answer answer, String questionTitle) {
+            String stripped = answer.body() != null ? answer.body().replaceAll("<[^>]*>", "") : "";
+            String preview = stripped.substring(0, Math.min(200, stripped.length()));
+            return "New answer to '%s' by %s at %s\n%s"
+                    .formatted(questionTitle, answer.owner().displayName(), answer.creationDate(), preview);
         }
     }
 

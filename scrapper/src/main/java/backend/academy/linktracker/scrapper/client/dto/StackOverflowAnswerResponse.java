@@ -15,7 +15,10 @@ public record StackOverflowAnswerResponse(
     public record Answer(
             @JsonProperty("answer_id") long answerId,
             Owner owner,
-            @JsonFormat(shape = JsonFormat.Shape.NUMBER_INT) @JsonProperty("creation_date") Instant creationDate,
+
+            @JsonFormat(shape = JsonFormat.Shape.NUMBER_INT) @JsonProperty("creation_date")
+            Instant creationDate,
+
             @Nullable String body) {
 
         public record Owner(@JsonProperty("display_name") String displayName) {}

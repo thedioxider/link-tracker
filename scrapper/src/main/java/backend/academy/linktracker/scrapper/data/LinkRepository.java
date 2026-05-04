@@ -1,9 +1,11 @@
 package backend.academy.linktracker.scrapper.data;
 
 import backend.academy.linktracker.scrapper.data.model.LinkDTO;
+import backend.academy.linktracker.scrapper.data.model.LinkState;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 public interface LinkRepository {
     LinkDTO save(String url);
@@ -16,5 +18,5 @@ public interface LinkRepository {
 
     List<String> findAllUrls();
 
-    void updateLastCheckedAt(String url, Instant time);
+    void updateLinkState(String url, Instant lastCheckedAt, @Nullable LinkState state);
 }

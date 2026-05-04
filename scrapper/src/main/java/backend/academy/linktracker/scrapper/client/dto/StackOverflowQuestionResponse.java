@@ -13,7 +13,9 @@ public record StackOverflowQuestionResponse(
 
     public record Question(
             @JsonProperty("question_id") long id,
+
             @JsonFormat(shape = JsonFormat.Shape.NUMBER_INT) @JsonProperty("last_activity_date")
-                    Instant lastActivityDate,
+            Instant lastActivityDate,
+
             String title) {}
 }

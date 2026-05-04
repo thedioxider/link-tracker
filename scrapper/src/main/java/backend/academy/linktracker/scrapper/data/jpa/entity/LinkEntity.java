@@ -1,6 +1,9 @@
 package backend.academy.linktracker.scrapper.data.jpa.entity;
 
+import backend.academy.linktracker.scrapper.data.jpa.LinkStateConverter;
+import backend.academy.linktracker.scrapper.data.model.LinkState;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,6 +31,11 @@ public class LinkEntity {
     @Nullable
     @Column(name = "last_checked_at")
     private Instant lastCheckedAt;
+
+    @Nullable
+    @Column(name = "state", columnDefinition = "jsonb")
+    @Convert(converter = LinkStateConverter.class)
+    private LinkState state;
 
     public LinkEntity(String url) {
         this.url = url;

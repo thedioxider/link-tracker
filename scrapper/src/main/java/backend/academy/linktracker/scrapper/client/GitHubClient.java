@@ -17,7 +17,5 @@ public interface GitHubClient extends LinkFetchClient {
 
     @GetExchange("/repos/{owner}/{repo}/issues?sort=created&direction=desc&per_page=25")
     List<GitHubIssueItem> getIssues(
-            @PathVariable String owner,
-            @PathVariable String repo,
-            @RequestParam @Nullable Instant since);
+            @PathVariable String owner, @PathVariable String repo, @RequestParam @Nullable Instant since);
 }

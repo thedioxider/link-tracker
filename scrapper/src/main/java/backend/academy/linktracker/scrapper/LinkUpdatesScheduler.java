@@ -1,18 +1,14 @@
 package backend.academy.linktracker.scrapper;
 
-import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.client.LinkFetchClientRegistry;
-import backend.academy.linktracker.scrapper.client.dto.LinkUpdate;
 import backend.academy.linktracker.scrapper.data.LinkService;
+import backend.academy.linktracker.scrapper.data.model.LinkDTO;
 import backend.academy.linktracker.scrapper.data.model.ParsedLink;
 import backend.academy.linktracker.scrapper.exception.BotUpdateError;
 import backend.academy.linktracker.scrapper.exception.LinkFetchError;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -25,30 +21,49 @@ import org.springframework.web.client.RestClientException;
 public class LinkUpdatesScheduler {
     private final LinkService linkService;
     private final LinkFetchClientRegistry clientRegistry;
-    private final BotClient botClient;
+    private final NotificationSender notificationSender;
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
     void checkLinksForUpdates() {
-        Set<String> urls = linkService.findTrackedUrls();
-        Stream<Map.Entry<String, ParsedLink>> parsedLinks = urls.stream()
-                .map(url -> Map.entry(url, ParsedLink.parse(url)))
-                .filter(e -> e.getValue().isPresent())
-                .map(e -> Map.entry(e.getKey(), e.getValue().orElseThrow()));
-
-        parsedLinks.forEach(e -> {
-            try {
-                e.getValue().fetchLastUpdate(clientRegistry).ifPresent(time -> urlUpdated(time, e.getKey()));
-            } catch (LinkFetchError | RestClientException exception) {
-                log.atWarn().addKeyValue("url", e.getKey()).log(exception.getMessage());
-            }
-        });
+        linkService.findTrackedLinks().forEach(this::checkLink);
     }
 
-    void urlUpdated(Instant updateTime, String url) {
-        if (!linkService.updateUrl(url, updateTime)) return;
-        List<Long> chatIds = linkService.findSubscriberChatIds(url);
+    private void checkLink(LinkDTO link) {
+        var parsed = ParsedLink.parse(link.url());
+        if (parsed.isEmpty()) return;
+
         try {
-            botClient.sendLinkUpdate(new LinkUpdate(0, URI.create(url), "Some activity happened", chatIds));
+            if (link.lastCheckedAt() == null) {
+                initializeLink(link, parsed.get());
+            } else {
+                pollLink(link, parsed.get());
+            }
+        } catch (LinkFetchError | RestClientException e) {
+            log.atWarn().addKeyValue("url", link.url()).log(e.getMessage());
+        }
+    }
+
+    private void initializeLink(LinkDTO link, ParsedLink parsedLink) {
+        var updates = parsedLink.fetchLastUpdate(clientRegistry, Instant.EPOCH, null);
+        var initState = updates.isEmpty() ? null : updates.getLast().newState();
+        linkService.updateLinkState(link.url(), Instant.now(), initState);
+    }
+
+    private void pollLink(LinkDTO link, ParsedLink parsedLink) {
+        var updates = parsedLink.fetchLastUpdate(clientRegistry, link.lastCheckedAt(), link.state());
+        var newState = updates.isEmpty() ? link.state() : updates.getLast().newState();
+        linkService.updateLinkState(link.url(), Instant.now(), newState);
+
+        if (!updates.isEmpty()) {
+            List<Long> chatIds = linkService.findSubscriberChatIds(link.url());
+            URI url = URI.create(link.url());
+            updates.forEach(update -> sendUpdate(url, update.description(), chatIds));
+        }
+    }
+
+    private void sendUpdate(URI url, String description, List<Long> chatIds) {
+        try {
+            notificationSender.sendLinkUpdate(url, description, chatIds);
         } catch (BotUpdateError e) {
             log.atWarn().addKeyValue("url", url).log(e.getMessage());
         }

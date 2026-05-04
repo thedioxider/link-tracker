@@ -4,11 +4,14 @@ import backend.academy.linktracker.scrapper.client.LinkFetchClientRegistry;
 import backend.academy.linktracker.scrapper.exception.LinkFetchError;
 import java.net.URI;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.client.RestClientException;
 
 public sealed interface ParsedLink permits GitHubLink, StackOverflowLink {
     record LinkUpdateContent(LinkState newState, String description) {}
+
     static Optional<ParsedLink> parse(URI url) {
         if ("github.com".equalsIgnoreCase(url.getHost())) {
             return GitHubLink.parse(url).map(link -> (ParsedLink) link);
@@ -27,7 +30,7 @@ public sealed interface ParsedLink permits GitHubLink, StackOverflowLink {
         }
     }
 
-    Optional<LinkUpdateContent> fetchLastUpdate(
-            LinkFetchClientRegistry clientRegistry, Instant lastCheckedAt, LinkState state)
+    List<LinkUpdateContent> fetchLastUpdate(
+            LinkFetchClientRegistry clientRegistry, Instant lastCheckedAt, @Nullable LinkState state)
             throws LinkFetchError, RestClientException;
 }

@@ -2,24 +2,49 @@ package backend.academy.linktracker.scrapper.data.model;
 
 import backend.academy.linktracker.scrapper.client.GitHubClient;
 import backend.academy.linktracker.scrapper.client.LinkFetchClientRegistry;
+import backend.academy.linktracker.scrapper.client.dto.GitHubIssueItem;
 import backend.academy.linktracker.scrapper.exception.LinkFetchError;
-import com.fasterxml.jackson.annotation.JsonTypeName;
 import java.net.URI;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.client.RestClientException;
 
 public sealed interface GitHubLink extends ParsedLink {
-    @JsonTypeName("github")
-    record State(long lastIssueNumber, long lastPrNumber) implements LinkState {}
+    record State(long lastSeenNumber) implements LinkState {}
 
     record Repo(String owner, String repo) implements GitHubLink {
         @Override
-        public Optional<Instant> fetchLastUpdate(LinkFetchClientRegistry clientRegistry)
+        public List<ParsedLink.LinkUpdateContent> fetchLastUpdate(
+                LinkFetchClientRegistry clientRegistry, Instant lastCheckedAt, @Nullable LinkState state)
                 throws LinkFetchError, RestClientException {
             GitHubClient client = clientRegistry.get(GitHubClient.class);
-            var response = client.getRepo(owner, repo);
-            return Optional.of(response.updatedAt());
+            var allItems = client.getIssues(owner, repo, lastCheckedAt);
+            List<GitHubIssueItem> newItems = state instanceof State s
+                    ? allItems.stream()
+                            .filter(i -> i.number() > s.lastSeenNumber())
+                            .toList()
+                    : allItems;
+
+            if (newItems.isEmpty()) return List.of();
+
+            long newLastSeen =
+                    newItems.stream().mapToLong(GitHubIssueItem::number).max().orElseThrow();
+            State newState = new State(newLastSeen);
+
+            return newItems.stream()
+                    .map(item -> new ParsedLink.LinkUpdateContent(newState, describe(item)))
+                    .toList();
+        }
+
+        private static String describe(GitHubIssueItem item) {
+            String type = item.isPullRequest() ? "PR" : "Issue";
+            String preview = item.body() != null
+                    ? item.body().substring(0, Math.min(200, item.body().length()))
+                    : "";
+            return "New %s #%d: %s by %s at %s\n%s"
+                    .formatted(type, item.number(), item.title(), item.user().login(), item.createdAt(), preview);
         }
     }
 
