@@ -7,8 +7,19 @@ spring:
   grpc:
     server:
       port: 9091
+  datasource:
+    url: jdbc:postgresql://database:5432/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  liquibase:
+    change-log: classpath:migrations/master.xml
+  jpa:
+    hibernate:
+      ddl-auto: validate
 
 app:
+  database:
+    access-type: ${ACCESS_TYPE:SQL}
   transport: ${APP_TRANSPORT:rest}
   scheduler:
     interval: PT1M

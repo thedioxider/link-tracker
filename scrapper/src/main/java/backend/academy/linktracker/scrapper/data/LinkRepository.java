@@ -1,32 +1,20 @@
 package backend.academy.linktracker.scrapper.data;
 
-import backend.academy.linktracker.scrapper.data.model.Link;
-import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
-import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedException;
-import backend.academy.linktracker.scrapper.exception.LinkNotTrackedException;
+import backend.academy.linktracker.scrapper.data.model.LinkDTO;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 public interface LinkRepository {
-    boolean checkIfTracked(long chatId, String url) throws ChatNotFoundException;
+    LinkDTO save(String url);
 
-    Link findTracked(long chatId, String url) throws ChatNotFoundException, LinkNotTrackedException;
+    Optional<LinkDTO> findByUrl(String url);
 
-    List<Link> findAllTracked(long chatId) throws ChatNotFoundException;
+    Optional<LinkDTO> deleteByUrl(String url);
 
-    Link track(long chatId, String url, List<String> tags, List<String> filters)
-            throws LinkAlreadyTrackedException, ChatNotFoundException;
+    List<LinkDTO> findAll();
 
-    Link untrack(long chatId, String url) throws LinkNotTrackedException, ChatNotFoundException;
+    List<String> findAllUrls();
 
-    Set<String> findTrackedUrls();
-
-    Map<String, Map<Long, Link>> findLinksByUrls();
-
-    Optional<Instant> getUrlLastChecked(String url);
-
-    boolean updateUrl(String url, Instant time);
+    void updateLastCheckedAt(String url, Instant time);
 }

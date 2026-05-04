@@ -9,8 +9,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
 import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 
-import backend.academy.linktracker.scrapper.data.ChatRepository;
-import backend.academy.linktracker.scrapper.data.LinkRepository;
+import backend.academy.linktracker.scrapper.data.ChatService;
+import backend.academy.linktracker.scrapper.data.LinkService;
 import java.util.List;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,10 +32,10 @@ class LinkUpdatesSchedulerTest implements WithAssertions {
     LinkUpdatesScheduler scheduler;
 
     @Autowired
-    ChatRepository chatRepository;
+    ChatService chatService;
 
     @Autowired
-    LinkRepository linkRepository;
+    LinkService linkService;
 
     @BeforeEach
     void setup() {
@@ -49,10 +49,10 @@ class LinkUpdatesSchedulerTest implements WithAssertions {
     @Test
     void schedulerNotifiesSubscribedUsers_github() {
         long chatId = 700;
-        if (!chatRepository.exists(chatId)) {
-            chatRepository.register(chatId);
+        if (!chatService.exists(chatId)) {
+            chatService.register(chatId);
         }
-        linkRepository.track(chatId, "https://github.com/owner/repo", List.of(), List.of());
+        linkService.track(chatId, "https://github.com/owner/repo", List.of(), List.of());
 
         stubFor(get(urlEqualTo("/repos/owner/repo"))
                 .willReturn(aResponse()
@@ -88,10 +88,10 @@ class LinkUpdatesSchedulerTest implements WithAssertions {
     @Test
     void schedulerHandlesGitHubApiError() {
         long chatId = 701;
-        if (!chatRepository.exists(chatId)) {
-            chatRepository.register(chatId);
+        if (!chatService.exists(chatId)) {
+            chatService.register(chatId);
         }
-        linkRepository.track(chatId, "https://github.com/error/repo", List.of(), List.of());
+        linkService.track(chatId, "https://github.com/error/repo", List.of(), List.of());
 
         stubFor(get(urlEqualTo("/repos/error/repo"))
                 .willReturn(aResponse()
@@ -106,10 +106,10 @@ class LinkUpdatesSchedulerTest implements WithAssertions {
     @Test
     void schedulerNotifiesSubscribedUsers_stackoverflow() {
         long chatId = 702;
-        if (!chatRepository.exists(chatId)) {
-            chatRepository.register(chatId);
+        if (!chatService.exists(chatId)) {
+            chatService.register(chatId);
         }
-        linkRepository.track(chatId, "https://stackoverflow.com/questions/12345", List.of(), List.of());
+        linkService.track(chatId, "https://stackoverflow.com/questions/12345", List.of(), List.of());
 
         stubFor(get(urlMatching("/questions/12345.*"))
                 .willReturn(aResponse()
@@ -156,10 +156,10 @@ class LinkUpdatesSchedulerTest implements WithAssertions {
     @Test
     void schedulerHandlesStackOverflowApiError() {
         long chatId = 703;
-        if (!chatRepository.exists(chatId)) {
-            chatRepository.register(chatId);
+        if (!chatService.exists(chatId)) {
+            chatService.register(chatId);
         }
-        linkRepository.track(chatId, "https://stackoverflow.com/questions/99999", List.of(), List.of());
+        linkService.track(chatId, "https://stackoverflow.com/questions/99999", List.of(), List.of());
 
         stubFor(get(urlMatching("/questions/99999.*"))
                 .willReturn(aResponse()

@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import backend.academy.linktracker.scrapper.TestcontainersConfiguration;
-import backend.academy.linktracker.scrapper.data.ChatRepository;
+import backend.academy.linktracker.scrapper.data.ChatService;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,19 +32,19 @@ class LinksControllerTest implements WithAssertions {
     MockMvc mockMvc;
 
     @Autowired
-    ChatRepository chatRepository;
+    ChatService chatService;
 
     @BeforeEach
     void registerChat() {
-        if (!chatRepository.exists(CHAT_ID)) {
-            chatRepository.register(CHAT_ID);
+        if (!chatService.exists(CHAT_ID)) {
+            chatService.register(CHAT_ID);
         }
     }
 
     @Test
     void getLinks_empty_returns200() throws Exception {
         long chatId = 501;
-        chatRepository.register(chatId);
+        chatService.register(chatId);
 
         mockMvc.perform(get("/links").header("Tg-Chat-Id", chatId))
                 .andExpect(status().isOk())
@@ -74,7 +74,7 @@ class LinksControllerTest implements WithAssertions {
     @Test
     void trackLink_duplicate_returns409() throws Exception {
         long chatId = 502;
-        chatRepository.register(chatId);
+        chatService.register(chatId);
 
         String body = """
                 {"url": "https://github.com/dup/repo", "tags": [], "filters": []}
@@ -117,7 +117,7 @@ class LinksControllerTest implements WithAssertions {
     @Test
     void untrackLink_tracked_returns200() throws Exception {
         long chatId = 503;
-        chatRepository.register(chatId);
+        chatService.register(chatId);
 
         mockMvc.perform(post("/links")
                 .header("Tg-Chat-Id", chatId)
@@ -150,7 +150,7 @@ class LinksControllerTest implements WithAssertions {
     @Test
     void getLinks_afterTracking_returnsList() throws Exception {
         long chatId = 504;
-        chatRepository.register(chatId);
+        chatService.register(chatId);
 
         mockMvc.perform(post("/links")
                 .header("Tg-Chat-Id", chatId)

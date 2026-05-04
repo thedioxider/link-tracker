@@ -12,34 +12,24 @@ import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeast;
 
-import backend.academy.linktracker.bot.TelegramBotListener;
+import backend.academy.linktracker.bot.CommonIT;
 import backend.academy.linktracker.bot.TelegramLoggedBot;
 import backend.academy.linktracker.bot.commands.states.ChatStateDispatcher;
 import com.google.gson.Gson;
 import com.pengrad.telegrambot.model.Message;
 import com.pengrad.telegrambot.request.SendMessage;
 import java.util.List;
-import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.wiremock.spring.EnableWireMock;
 
-@SpringBootTest
-@ActiveProfiles("test")
-@EnableWireMock
-class BotCommandTest implements WithAssertions {
+class BotCommandTest extends CommonIT {
     private static final Gson GSON = new Gson();
-
-    @MockitoBean
-    TelegramBotListener telegramBotListener;
 
     @MockitoBean
     TelegramLoggedBot telegramLoggedBot;

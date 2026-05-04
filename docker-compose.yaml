@@ -7,7 +7,13 @@ services:
       APP_TRANSPORT: grpc
       SCRAPPER_ADDRESS: http://scrapper:9091
     env_file:
+      - .env
       - bot/.env
+    depends_on:
+      database:
+        condition: service_healthy
+      scrapper:
+        condition: service_started
 
   scrapper:
     build:
@@ -17,4 +23,27 @@ services:
       APP_TRANSPORT: grpc
       BOT_ADDRESS: http://bot:9090
     env_file:
+      - .env
       - scrapper/.env
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:18-alpine
+    ports:
+      - 127.0.0.1:5432:5432
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgresql:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 1s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgresql:
