@@ -70,9 +70,9 @@ public class LinkUpdatesScheduler {
 
         try {
             if (link.lastCheckedAt() == null) {
-                initializeLink(link, parsed.get());
+                initializeLink(link, parsed.orElseThrow());
             } else {
-                pollLink(link, parsed.get());
+                pollLink(link, parsed.orElseThrow());
             }
         } catch (LinkFetchError | RestClientException e) {
             errorCounts.computeIfAbsent(errorKey(e), _ -> new AtomicInteger()).incrementAndGet();
