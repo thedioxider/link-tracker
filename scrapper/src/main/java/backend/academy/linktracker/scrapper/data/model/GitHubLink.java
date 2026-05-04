@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.util.HtmlUtils;
 
 public sealed interface GitHubLink extends ParsedLink {
     record State(long lastSeenNumber) implements LinkState {}
@@ -43,9 +44,14 @@ public sealed interface GitHubLink extends ParsedLink {
             String preview = item.body() != null
                     ? item.body().substring(0, Math.min(200, item.body().length()))
                     : "";
-            return "New %s #%d: %s by %s at %s\n%s"
-                    .formatted(type, item.number(), item.title(), item.user().login(),
-                            ParsedLink.TIMESTAMP_FMT.format(item.createdAt()), preview);
+            return "%s #%d: <b>%s</b>\nby <i>%s</i> at %s\n\n%s"
+                    .formatted(
+                            type,
+                            item.number(),
+                            HtmlUtils.htmlEscape(item.title()),
+                            HtmlUtils.htmlEscape(item.user().login()),
+                            ParsedLink.TIMESTAMP_FMT.format(item.createdAt()),
+                            preview);
         }
     }
 

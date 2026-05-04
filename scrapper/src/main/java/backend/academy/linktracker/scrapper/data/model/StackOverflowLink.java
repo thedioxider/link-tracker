@@ -11,6 +11,7 @@ import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.util.HtmlUtils;
 
 public sealed interface StackOverflowLink extends ParsedLink {
     record State(long lastAnswerId, long lastCommentId) implements LinkState {}
@@ -53,9 +54,12 @@ public sealed interface StackOverflowLink extends ParsedLink {
         private static String describe(Answer answer, String questionTitle) {
             String stripped = answer.body() != null ? answer.body().replaceAll("<[^>]*>", "") : "";
             String preview = stripped.substring(0, Math.min(200, stripped.length()));
-            return "New answer to '%s' by %s at %s\n%s"
-                    .formatted(questionTitle, answer.owner().displayName(),
-                            ParsedLink.TIMESTAMP_FMT.format(answer.creationDate()), preview);
+            return "New answer to \"<b>%s</b>\"\nby <i>%s</i> at %s\n\n%s"
+                    .formatted(
+                            HtmlUtils.htmlEscape(questionTitle),
+                            HtmlUtils.htmlEscape(answer.owner().displayName()),
+                            ParsedLink.TIMESTAMP_FMT.format(answer.creationDate()),
+                            preview);
         }
     }
 

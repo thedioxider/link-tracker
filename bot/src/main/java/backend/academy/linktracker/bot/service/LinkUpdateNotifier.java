@@ -17,7 +17,7 @@ public class LinkUpdateNotifier {
 
     public void notify(String url, String description, List<Long> chatIds) {
         log.atInfo().addKeyValue("url", url).log("Link update");
-        String message = "Обновление: %s\n%s".formatted(HtmlUtils.htmlEscape(url), description);
+        String message = "<b>\uD83D\uDD14 Обновление ~ %s</b>\n\n%s".formatted(HtmlUtils.htmlEscape(url), description);
         for (long chatId : chatIds) {
             loggedBot.sendMessage(new SendMessage(chatId, message).parseMode(ParseMode.HTML));
         }

@@ -126,21 +126,25 @@ class LinkUpdatesSchedulerTest implements WithAssertions {
                 """.formatted(questionTitle);
 
         // First run: no answers yet — initialize state
-        stubFor(get(urlPathEqualTo("/questions/12345")).willReturn(aResponse()
-                .withStatus(200)
-                .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .withBody(questionResponse)));
-        stubFor(get(urlPathEqualTo("/questions/12345/answers")).willReturn(aResponse()
-                .withStatus(200)
-                .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .withBody("{\"items\": [], \"has_more\": false, \"quota_max\": 300, \"quota_remaining\": 299}")));
+        stubFor(get(urlPathEqualTo("/questions/12345"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                        .withBody(questionResponse)));
+        stubFor(get(urlPathEqualTo("/questions/12345/answers"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                        .withBody(
+                                "{\"items\": [], \"has_more\": false, \"quota_max\": 300, \"quota_remaining\": 299}")));
         scheduler.checkLinksForUpdates();
 
         // Second run: new answer appears — triggers notification
-        stubFor(get(urlPathEqualTo("/questions/12345/answers")).willReturn(aResponse()
-                .withStatus(200)
-                .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .withBody("""
+        stubFor(get(urlPathEqualTo("/questions/12345/answers"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                        .withBody("""
                         {"items": [{"answer_id": 99, "owner": {"display_name": "%s"},
                                     "creation_date": 1711450000, "body": "%s"}],
                          "has_more": false, "quota_max": 300, "quota_remaining": 298}
@@ -179,7 +183,8 @@ class LinkUpdatesSchedulerTest implements WithAssertions {
         linkService.track(failChat, "https://github.com/failing/repo", List.of(), List.of());
         linkService.track(goodChat, "https://github.com/succeeding/repo", List.of(), List.of());
 
-        stubFor(get(urlMatching("/repos/failing/repo/issues.*")).willReturn(aResponse().withStatus(500)));
+        stubFor(get(urlMatching("/repos/failing/repo/issues.*"))
+                .willReturn(aResponse().withStatus(500)));
         stubFor(get(urlMatching("/repos/succeeding/repo/issues.*"))
                 .willReturn(aResponse()
                         .withStatus(200)
