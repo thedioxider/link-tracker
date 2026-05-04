@@ -44,7 +44,8 @@ public sealed interface GitHubLink extends ParsedLink {
                     ? item.body().substring(0, Math.min(200, item.body().length()))
                     : "";
             return "New %s #%d: %s by %s at %s\n%s"
-                    .formatted(type, item.number(), item.title(), item.user().login(), item.createdAt(), preview);
+                    .formatted(type, item.number(), item.title(), item.user().login(),
+                            ParsedLink.TIMESTAMP_FMT.format(item.createdAt()), preview);
         }
     }
 

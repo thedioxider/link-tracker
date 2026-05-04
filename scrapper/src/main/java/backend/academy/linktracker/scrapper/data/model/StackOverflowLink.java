@@ -54,7 +54,8 @@ public sealed interface StackOverflowLink extends ParsedLink {
             String stripped = answer.body() != null ? answer.body().replaceAll("<[^>]*>", "") : "";
             String preview = stripped.substring(0, Math.min(200, stripped.length()));
             return "New answer to '%s' by %s at %s\n%s"
-                    .formatted(questionTitle, answer.owner().displayName(), answer.creationDate(), preview);
+                    .formatted(questionTitle, answer.owner().displayName(),
+                            ParsedLink.TIMESTAMP_FMT.format(answer.creationDate()), preview);
         }
     }
 
