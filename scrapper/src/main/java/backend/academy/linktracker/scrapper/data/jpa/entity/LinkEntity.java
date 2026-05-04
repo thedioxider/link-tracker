@@ -13,6 +13,8 @@ import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.Nullable;
 
 @Entity
@@ -35,6 +37,7 @@ public class LinkEntity {
     @Nullable
     @Column(name = "state", columnDefinition = "jsonb")
     @Convert(converter = LinkStateConverter.class)
+    @JdbcTypeCode(SqlTypes.JSON)
     private LinkState state;
 
     public LinkEntity(String url) {
