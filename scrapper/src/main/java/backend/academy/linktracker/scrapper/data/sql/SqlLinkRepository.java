@@ -11,6 +11,9 @@ import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -63,11 +66,18 @@ public class SqlLinkRepository implements LinkRepository {
     }
 
     @Override
-    public List<LinkDTO> findAll() {
-        return jdbcClient
-                .sql("SELECT url, last_checked_at, state FROM links")
+    public Slice<LinkDTO> findBatch(Pageable pageable) {
+        int limit = pageable.getPageSize();
+        List<LinkDTO> results = jdbcClient
+                .sql("SELECT url, last_checked_at, state FROM links"
+                        + " ORDER BY last_checked_at ASC NULLS FIRST"
+                        + " LIMIT :limit OFFSET :offset")
+                .param("limit", limit + 1)
+                .param("offset", pageable.getOffset())
                 .query(linkMapper)
                 .list();
+        boolean hasNext = results.size() > limit;
+        return new SliceImpl<>(hasNext ? results.subList(0, limit) : results, pageable, hasNext);
     }
 
     @Override

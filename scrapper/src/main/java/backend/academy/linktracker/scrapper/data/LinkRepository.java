@@ -6,6 +6,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 
 public interface LinkRepository {
     LinkDTO save(String url);
@@ -14,7 +16,7 @@ public interface LinkRepository {
 
     Optional<LinkDTO> deleteByUrl(String url);
 
-    List<LinkDTO> findAll();
+    Slice<LinkDTO> findBatch(Pageable pageable);
 
     List<String> findAllUrls();
 

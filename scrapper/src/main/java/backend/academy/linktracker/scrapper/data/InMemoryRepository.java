@@ -11,6 +11,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Repository;
 
 @Deprecated
@@ -77,8 +80,14 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     }
 
     @Override
-    public List<LinkDTO> findAll() {
-        return List.copyOf(links.values());
+    public Slice<LinkDTO> findBatch(Pageable pageable) {
+        int size = pageable.getPageSize();
+        List<LinkDTO> content = links.values().stream()
+                .skip(pageable.getOffset())
+                .limit(size + 1L)
+                .toList();
+        return new SliceImpl<>(
+                content.size() > size ? content.subList(0, size) : content, pageable, content.size() > size);
     }
 
     @Override

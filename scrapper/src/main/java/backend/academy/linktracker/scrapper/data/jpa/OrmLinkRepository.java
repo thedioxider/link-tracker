@@ -10,6 +10,8 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,8 +48,8 @@ public class OrmLinkRepository implements LinkRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public List<LinkDTO> findAll() {
-        return jpa.findAll().stream().map(OrmLinkRepository::toDTO).toList();
+    public Slice<LinkDTO> findBatch(Pageable pageable) {
+        return jpa.findBatch(pageable).map(OrmLinkRepository::toDTO);
     }
 
     @Override

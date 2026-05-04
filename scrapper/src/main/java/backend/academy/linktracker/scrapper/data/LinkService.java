@@ -12,6 +12,8 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -72,8 +74,8 @@ public class LinkService {
                 .orElseThrow(() -> new LinkNotTrackedException(chatId, url));
     }
 
-    public List<LinkDTO> findTrackedLinks() {
-        return linkRepository.findAll();
+    public Slice<LinkDTO> findTrackedLinksBatch(Pageable pageable) {
+        return linkRepository.findBatch(pageable);
     }
 
     public Set<String> findTrackedUrls() {

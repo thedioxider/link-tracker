@@ -6,11 +6,15 @@ import backend.academy.linktracker.scrapper.data.model.LinkDTO;
 import backend.academy.linktracker.scrapper.data.model.ParsedLink;
 import backend.academy.linktracker.scrapper.exception.BotUpdateError;
 import backend.academy.linktracker.scrapper.exception.LinkFetchError;
+import backend.academy.linktracker.scrapper.properties.SchedulerProperties;
 import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
@@ -22,10 +26,17 @@ public class LinkUpdatesScheduler {
     private final LinkService linkService;
     private final LinkFetchClientRegistry clientRegistry;
     private final NotificationSender notificationSender;
+    private final SchedulerProperties schedulerProperties;
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
     void checkLinksForUpdates() {
-        linkService.findTrackedLinks().forEach(this::checkLink);
+        Pageable page = PageRequest.of(0, schedulerProperties.batchSize());
+        Slice<LinkDTO> batch;
+        do {
+            batch = linkService.findTrackedLinksBatch(page);
+            batch.forEach(this::checkLink);
+            page = batch.nextPageable();
+        } while (batch.hasNext());
     }
 
     private void checkLink(LinkDTO link) {
