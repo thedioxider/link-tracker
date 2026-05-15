@@ -26,7 +26,7 @@ public class SqlSubscriptionRepository implements SubscriptionRepository {
         String[] filters = (String[]) rs.getArray("filters").getArray();
         return new SubscriptionDTO(
                 new ChatDTO(rs.getLong("chat_id")),
-                new LinkDTO(rs.getString("url"), lastChecked != null ? lastChecked.toInstant() : null),
+                new LinkDTO(rs.getString("url"), lastChecked != null ? lastChecked.toInstant() : null, null),
                 List.of(tags),
                 List.of(filters));
     };

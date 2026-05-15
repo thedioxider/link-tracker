@@ -1,6 +1,7 @@
 package backend.academy.linktracker.scrapper.data;
 
 import backend.academy.linktracker.scrapper.data.model.LinkDTO;
+import backend.academy.linktracker.scrapper.data.model.LinkState;
 import backend.academy.linktracker.scrapper.data.model.SubscriptionDTO;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyTrackedException;
@@ -10,6 +11,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,6 +74,10 @@ public class LinkService {
                 .orElseThrow(() -> new LinkNotTrackedException(chatId, url));
     }
 
+    public Slice<LinkDTO> findTrackedLinksBatch(Pageable pageable) {
+        return linkRepository.findBatch(pageable);
+    }
+
     public Set<String> findTrackedUrls() {
         return Set.copyOf(linkRepository.findAllUrls());
     }
@@ -82,20 +90,8 @@ public class LinkService {
         return linkRepository.findByUrl(url).map(LinkDTO::lastCheckedAt);
     }
 
-    public boolean updateUrl(String url, Instant time) {
-        if (time == null) {
-            return false;
-        }
-        Optional<Instant> lastChecked = getUrlLastChecked(url);
-        if (lastChecked.isEmpty()) {
-            linkRepository.updateLastCheckedAt(url, time);
-            return false;
-        }
-        if (time.isAfter(lastChecked.orElseThrow())) {
-            linkRepository.updateLastCheckedAt(url, time);
-            return true;
-        }
-        return false;
+    public void updateLinkState(String url, Instant lastCheckedAt, @Nullable LinkState state) {
+        linkRepository.updateLinkState(url, lastCheckedAt, state);
     }
 
     private void requireChat(long chatId) throws ChatNotFoundException {

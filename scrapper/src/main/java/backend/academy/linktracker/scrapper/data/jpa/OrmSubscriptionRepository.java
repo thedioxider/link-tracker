@@ -25,7 +25,10 @@ public class OrmSubscriptionRepository implements SubscriptionRepository {
     private static SubscriptionDTO toDTO(SubscriptionEntity e) {
         return new SubscriptionDTO(
                 new ChatDTO(e.getChat().getId()),
-                new LinkDTO(e.getLink().getUrl(), e.getLink().getLastCheckedAt()),
+                new LinkDTO(
+                        e.getLink().getUrl(),
+                        e.getLink().getLastCheckedAt(),
+                        e.getLink().getState()),
                 List.copyOf(e.getTags()),
                 List.copyOf(e.getFilters()));
     }

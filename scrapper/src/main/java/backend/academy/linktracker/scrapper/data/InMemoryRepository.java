@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.data;
 
 import backend.academy.linktracker.scrapper.data.model.ChatDTO;
 import backend.academy.linktracker.scrapper.data.model.LinkDTO;
+import backend.academy.linktracker.scrapper.data.model.LinkState;
 import backend.academy.linktracker.scrapper.data.model.SubscriptionDTO;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -10,6 +11,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Repository;
 
 @Deprecated
@@ -58,7 +62,7 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
 
     @Override
     public LinkDTO save(String url) {
-        return links.computeIfAbsent(url, u -> new LinkDTO(u, null));
+        return links.computeIfAbsent(url, u -> new LinkDTO(u, null, null));
     }
 
     @Override
@@ -76,8 +80,14 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     }
 
     @Override
-    public List<LinkDTO> findAll() {
-        return List.copyOf(links.values());
+    public Slice<LinkDTO> findBatch(Pageable pageable) {
+        int size = pageable.getPageSize();
+        List<LinkDTO> content = links.values().stream()
+                .skip(pageable.getOffset())
+                .limit(size + 1L)
+                .toList();
+        return new SliceImpl<>(
+                content.size() > size ? content.subList(0, size) : content, pageable, content.size() > size);
     }
 
     @Override
@@ -86,8 +96,8 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
     }
 
     @Override
-    public void updateLastCheckedAt(String url, Instant time) {
-        links.computeIfPresent(url, (u, link) -> new LinkDTO(u, time));
+    public void updateLinkState(String url, Instant lastCheckedAt, LinkState state) {
+        links.computeIfPresent(url, (u, link) -> new LinkDTO(u, lastCheckedAt, state));
     }
 
     // SubscriptionRepository
@@ -102,7 +112,7 @@ public class InMemoryRepository implements ChatRepository, LinkRepository, Subsc
         if (chat == null) {
             return Optional.empty();
         }
-        LinkDTO link = links.computeIfAbsent(url, u -> new LinkDTO(u, null));
+        LinkDTO link = links.computeIfAbsent(url, u -> new LinkDTO(u, null, null));
         SubscriptionDTO subscription = new SubscriptionDTO(chat, link, List.copyOf(tags), List.copyOf(filters));
         subscriptions.put(key, subscription);
         return Optional.of(subscription);
