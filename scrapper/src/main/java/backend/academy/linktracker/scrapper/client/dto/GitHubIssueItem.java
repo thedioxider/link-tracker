@@ -10,11 +10,13 @@ public record GitHubIssueItem(
         @Nullable String body,
         GitHubUser user,
         @JsonProperty("created_at") Instant createdAt,
-        @JsonProperty("pull_request") @Nullable Object pullRequest) {
+        @JsonProperty("pull_request") @Nullable PullRequestRef pullRequest) {
 
     public boolean isPullRequest() {
         return pullRequest != null;
     }
 
     public record GitHubUser(String login) {}
+
+    public record PullRequestRef(String url) {}
 }
