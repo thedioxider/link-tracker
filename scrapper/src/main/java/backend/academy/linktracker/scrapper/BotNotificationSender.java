@@ -5,9 +5,7 @@ import backend.academy.linktracker.scrapper.client.dto.LinkUpdate;
 import java.net.URI;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
 
-@Service
 @RequiredArgsConstructor
 public class BotNotificationSender implements NotificationSender {
     private final BotClient botClient;

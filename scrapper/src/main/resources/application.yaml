@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: scrapper
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
   grpc:
     server:
       port: 9091
@@ -20,7 +22,12 @@ spring:
 app:
   database:
     access-type: ${ACCESS_TYPE:SQL}
-  transport: ${APP_TRANSPORT:rest}
+  transport: ${APP_TRANSPORT:kafka}
+  kafka:
+    topic-name: ${KAFKA_TOPIC_NAME}
+    partitions: ${KAFKA_TOPIC_PARTITIONS}
+    replicas: ${KAFKA_TOPIC_REPLICAS}
+    min-in-sync-replicas: ${KAFKA_TOPIC_MIN_IN_SYNC_REPLICAS}
   scheduler:
     interval: PT1M
     batch-size: 100

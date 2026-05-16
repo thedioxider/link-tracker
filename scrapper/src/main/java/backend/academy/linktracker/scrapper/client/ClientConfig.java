@@ -107,7 +107,7 @@ public class ClientConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(name = "app.transport", havingValue = "rest", matchIfMissing = true)
+    @ConditionalOnProperty(name = "app.transport", havingValue = "rest")
     BotClient botRestClient(BotProperties botProperties) {
         RestClient restClient = baseClientBuilder(botProperties.baseUrl(), (_, _) -> {})
                 .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {

@@ -15,8 +15,10 @@ services:
       dockerfile: bot/Dockerfile
       context: .
     environment:
-      APP_TRANSPORT: grpc
+      APP_TRANSPORT: kafka
       SCRAPPER_ADDRESS: http://scrapper:9091
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+      KAFKA_TOPIC_NAME: link-updates
     env_file:
       - .env
       - bot/.env
@@ -37,8 +39,13 @@ services:
       dockerfile: scrapper/Dockerfile
       context: .
     environment:
-      APP_TRANSPORT: grpc
+      APP_TRANSPORT: kafka
       BOT_ADDRESS: http://bot:9090
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+      KAFKA_TOPIC_NAME: link-updates
+      KAFKA_TOPIC_PARTITIONS: 3
+      KAFKA_TOPIC_REPLICAS: 3
+      KAFKA_TOPIC_MIN_IN_SYNC_REPLICAS: 2
     env_file:
       - .env
       - scrapper/.env
