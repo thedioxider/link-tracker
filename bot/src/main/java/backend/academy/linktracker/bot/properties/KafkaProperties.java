@@ -8,5 +8,4 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "app.kafka")
 @Validated
 public record KafkaProperties(
-        @NotBlank String topicName,
-        @Positive int retries) {}
+        @NotBlank String topicName, @Positive int retries) {}

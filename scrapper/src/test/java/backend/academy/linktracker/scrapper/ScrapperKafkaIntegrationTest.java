@@ -36,13 +36,14 @@ import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.utility.DockerImageName;
 import org.wiremock.spring.EnableWireMock;
 
-@SpringBootTest(properties = {
-    "app.transport=kafka",
-    "app.kafka.topic-name=link-updates-test",
-    "app.kafka.partitions=1",
-    "app.kafka.replicas=1",
-    "app.kafka.min-in-sync-replicas=1"
-})
+@SpringBootTest(
+        properties = {
+            "app.transport=kafka",
+            "app.kafka.topic-name=link-updates-test",
+            "app.kafka.partitions=1",
+            "app.kafka.replicas=1",
+            "app.kafka.min-in-sync-replicas=1"
+        })
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 @EnableWireMock
@@ -113,7 +114,8 @@ class ScrapperKafkaIntegrationTest implements WithAssertions {
 
         List<ConsumerRecord<String, String>> received = new ArrayList<>();
         try (Consumer<String, String> consumer = new DefaultKafkaConsumerFactory<>(
-                props, new StringDeserializer(), new StringDeserializer()).createConsumer()) {
+                        props, new StringDeserializer(), new StringDeserializer())
+                .createConsumer()) {
             consumer.subscribe(List.of(topic));
             await().atMost(10, SECONDS).untilAsserted(() -> {
                 consumer.poll(Duration.ofMillis(200)).forEach(received::add);
