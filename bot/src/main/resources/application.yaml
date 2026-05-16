@@ -29,6 +29,7 @@ app:
   transport: ${APP_TRANSPORT:kafka}
   kafka:
     topic-name: ${KAFKA_TOPIC_NAME}
+    retries: 3
   scrapper:
     base-url: ${SCRAPPER_ADDRESS:http://localhost:8081}
   telegram:
