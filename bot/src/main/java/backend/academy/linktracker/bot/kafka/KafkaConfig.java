@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.apache.kafka.common.errors.RecordDeserializationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -41,7 +42,9 @@ public class KafkaConfig {
     @Bean
     DefaultErrorHandler kafkaErrorHandler(KafkaProperties kafkaProperties) {
         var handler = new DefaultErrorHandler(new FixedBackOff(1000L, kafkaProperties.retries()));
-        handler.addNotRetryableExceptions(ConstraintViolationException.class);
+        handler.addNotRetryableExceptions(
+                ConstraintViolationException.class,
+                RecordDeserializationException.class);
         return handler;
     }
 

@@ -9,6 +9,7 @@ import static org.awaitility.Awaitility.await;
 
 import backend.academy.linktracker.scrapper.data.ChatService;
 import backend.academy.linktracker.scrapper.data.LinkService;
+import backend.academy.linktracker.scrapper.kafka.KafkaNotificationSender;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -57,6 +58,9 @@ class ScrapperKafkaIntegrationTest implements WithAssertions {
     }
 
     @Autowired
+    NotificationSender notificationSender;
+
+    @Autowired
     LinkUpdatesScheduler scheduler;
 
     @Autowired
@@ -64,6 +68,11 @@ class ScrapperKafkaIntegrationTest implements WithAssertions {
 
     @Autowired
     LinkService linkService;
+
+    @Test
+    void kafkaTransport_wiresKafkaNotificationSender() {
+        assertThat(notificationSender).isInstanceOf(KafkaNotificationSender.class);
+    }
 
     @Test
     void kafkaTransport_publishesLinkUpdateToTopic() {

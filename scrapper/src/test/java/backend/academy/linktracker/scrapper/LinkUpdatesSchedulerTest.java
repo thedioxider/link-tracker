@@ -11,6 +11,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 
+import backend.academy.linktracker.scrapper.BotNotificationSender;
 import backend.academy.linktracker.scrapper.data.ChatService;
 import backend.academy.linktracker.scrapper.data.LinkService;
 import java.util.List;
@@ -31,6 +32,9 @@ import org.wiremock.spring.EnableWireMock;
 @EnableWireMock
 class LinkUpdatesSchedulerTest implements WithAssertions {
     @Autowired
+    NotificationSender notificationSender;
+
+    @Autowired
     LinkUpdatesScheduler scheduler;
 
     @Autowired
@@ -46,6 +50,11 @@ class LinkUpdatesSchedulerTest implements WithAssertions {
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)));
+    }
+
+    @Test
+    void restTransport_wiresBotNotificationSender() {
+        assertThat(notificationSender).isInstanceOf(BotNotificationSender.class);
     }
 
     @Test
