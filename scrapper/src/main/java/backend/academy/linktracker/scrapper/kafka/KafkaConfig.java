@@ -25,9 +25,11 @@ public class KafkaConfig {
     @Bean
     ProducerFactory<String, LinkUpdate> kafkaProducerFactory(
             @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers) {
+        JacksonJsonSerializer<LinkUpdate> serializer = new JacksonJsonSerializer<>();
+        serializer.setAddTypeInfo(false);
         Map<String, Object> props = new HashMap<>();
         props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        return new DefaultKafkaProducerFactory<>(props, new StringSerializer(), new JacksonJsonSerializer<>());
+        return new DefaultKafkaProducerFactory<>(props, new StringSerializer(), serializer);
     }
 
     @Bean
