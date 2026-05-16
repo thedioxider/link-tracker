@@ -10,6 +10,7 @@ spring:
 app:
   database:
     access-type: SQL
+  transport: rest
   scrapper:
     base-url: ${wiremock.server.baseUrl}
   telegram:
