@@ -80,7 +80,7 @@ docker compose up --build
 ./mvnw spotless:apply
 
 # Интеграционный тест Scrapper -> Kafka -> Bot
-./mvnw test -pl scrapper -Dtest=ScrapperKafkaIntegrationTest
+./mvnw test -pl scrapper -am -Dtest=ScrapperKafkaIntegrationTest
 ```
 
 Требования: JDK 25, Maven 3.9+, Docker (для Testcontainers в тестах).
