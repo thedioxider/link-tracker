@@ -20,7 +20,6 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Import;
@@ -30,8 +29,9 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.web.client.RestTemplate;
 import org.wiremock.spring.EnableWireMock;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -71,31 +71,30 @@ class LinksLoadTest {
     static void seedData(@Autowired JdbcTemplate jdbc) {
         List<Object[]> chatRows = new ArrayList<>(CHATS + MUTATION_CHATS);
         for (int i = 0; i < CHATS; i++) {
-            chatRows.add(new Object[]{BASE_CHAT_ID + i});
+            chatRows.add(new Object[] {BASE_CHAT_ID + i});
         }
         for (int i = 0; i < MUTATION_CHATS; i++) {
-            chatRows.add(new Object[]{MUTATION_BASE_CHAT_ID + i});
+            chatRows.add(new Object[] {MUTATION_BASE_CHAT_ID + i});
         }
         jdbc.batchUpdate("INSERT INTO chats (chat_id) VALUES (?) ON CONFLICT DO NOTHING", chatRows);
 
         List<Object[]> linkRows = new ArrayList<>(LINKS_PER_CHAT);
         for (int i = 0; i < LINKS_PER_CHAT; i++) {
-            linkRows.add(new Object[]{"https://github.com/load-test/repo-" + i});
+            linkRows.add(new Object[] {"https://github.com/load-test/repo-" + i});
         }
         jdbc.batchUpdate("INSERT INTO links (url) VALUES (?) ON CONFLICT DO NOTHING", linkRows);
 
-        List<Long> linkIds = jdbc.queryForList(
-                "SELECT id FROM links WHERE url LIKE 'https://github.com/load-test/%'", Long.class);
+        List<Long> linkIds =
+                jdbc.queryForList("SELECT id FROM links WHERE url LIKE 'https://github.com/load-test/%'", Long.class);
 
         List<Object[]> subRows = new ArrayList<>(CHATS * LINKS_PER_CHAT);
         for (int i = 0; i < CHATS; i++) {
             long chatId = BASE_CHAT_ID + i;
             for (long linkId : linkIds) {
-                subRows.add(new Object[]{chatId, linkId});
+                subRows.add(new Object[] {chatId, linkId});
             }
         }
-        jdbc.batchUpdate(
-                "INSERT INTO subscriptions (chat_id, link_id) VALUES (?, ?) ON CONFLICT DO NOTHING", subRows);
+        jdbc.batchUpdate("INSERT INTO subscriptions (chat_id, link_id) VALUES (?, ?) ON CONFLICT DO NOTHING", subRows);
     }
 
     @Test
@@ -112,7 +111,8 @@ class LinksLoadTest {
     }
 
     void runScenario(String name, LongConsumer beforeGet) throws InterruptedException {
-        System.out.printf("%n>>> Starting: %s | threads=%d ramp-up=%.0fs stage=%.0fs%n",
+        System.out.printf(
+                "%n>>> Starting: %s | threads=%d ramp-up=%.0fs stage=%.0fs%n",
                 name, THREADS, RAMP_UP_MS / 1000.0, STAGE_MS / 1000.0);
         long totalMs = RAMP_UP_MS + STAGE_MS;
         AtomicBoolean running = new AtomicBoolean(true);
@@ -180,7 +180,8 @@ class LinksLoadTest {
         System.out.printf("%n=== Load Test: %s ===%n%n", name);
         System.out.printf("Config%n");
         System.out.printf("  Threads    %d%n", THREADS);
-        System.out.printf("  Duration   %.0f s  (ramp-up %.0f s + stage %.0f s)%n%n",
+        System.out.printf(
+                "  Duration   %.0f s  (ramp-up %.0f s + stage %.0f s)%n%n",
                 totalMs / 1000.0, RAMP_UP_MS / 1000.0, STAGE_MS / 1000.0);
         System.out.printf("Throughput%n");
         System.out.printf("  Total      %,d requests%n", total);

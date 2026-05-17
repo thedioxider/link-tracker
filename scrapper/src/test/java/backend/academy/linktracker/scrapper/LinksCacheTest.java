@@ -47,8 +47,7 @@ class LinksCacheTest implements WithAssertions {
         long chatId = 6001;
         chatService.register(chatId);
 
-        mockMvc.perform(get("/links").header("Tg-Chat-Id", chatId))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/links").header("Tg-Chat-Id", chatId)).andExpect(status().isOk());
 
         assertThat(cacheManager.getCache(LINKS_CACHE).get(chatId)).isNotNull();
     }
