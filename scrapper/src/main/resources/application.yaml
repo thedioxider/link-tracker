@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: scrapper
+  data:
+    redis:
+      host: ${VALKEY_HOST}
+      port: ${VALKEY_PORT}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
   grpc:
@@ -38,6 +42,8 @@ app:
     base-url: https://api.stackexchange.com/2.3
     key: ${STACKOVERFLOW_KEY:} # Use env variable. DO NOT KEEP TOKEN HERE
     access-token: ${STACKOVERFLOW_ACCESS_KEY:} # Use env variable. DO NOT KEEP TOKEN HERE
+  cache:
+    ttl: ${VALKEY_TTL:PT10M}
   github:
     base-url: https://api.github.com
     token: ${GITHUB_TOKEN:} # Use env variable. DO NOT KEEP TOKEN HERE
