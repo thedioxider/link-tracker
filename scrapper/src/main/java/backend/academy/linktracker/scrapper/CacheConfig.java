@@ -10,6 +10,7 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext.SerializationPair;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 
 @Configuration
@@ -17,6 +18,8 @@ import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 public class CacheConfig {
 
     @Bean
+    @SuppressFBWarnings(value = "JACKSON_UNSAFE_DESERIALIZATION",
+            justification = "BasicPolymorphicTypeValidator restricts deserialization to trusted packages")
     RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory, CacheProperties properties) {
         var serializer = GenericJacksonJsonRedisSerializer.builder()
                 .enableDefaultTyping(BasicPolymorphicTypeValidator.builder()
