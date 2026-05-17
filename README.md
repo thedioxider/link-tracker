@@ -43,6 +43,10 @@ APP_TELEGRAM_TOKEN=<токен от @BotFather>
 GITHUB_TOKEN=<GitHub Personal Access Token>
 STACKOVERFLOW_KEY=<StackExchange API key>
 STACKOVERFLOW_ACCESS_KEY=<StackExchange access key>
+
+# Valkey (при запуске через docker compose подставляется автоматически)
+VALKEY_NODES=valkey-1:6379,valkey-2:6379,valkey-3:6379
+VALKEY_TTL=PT10M
 ```
 
 ## Запуск
@@ -51,7 +55,7 @@ STACKOVERFLOW_ACCESS_KEY=<StackExchange access key>
 docker compose up --build
 ```
 
-Поднимаются PostgreSQL, три брокера Kafka (KRaft) и Kafka UI (http://localhost:8090). Миграции БД выполняются при старте каждого сервиса (Liquibase).
+Поднимаются PostgreSQL, три брокера Kafka (KRaft), Kafka UI (http://localhost:8090) и кластер Valkey из трёх нод. Миграции БД выполняются при старте каждого сервиса (Liquibase).
 
 ### Выбор способа работы с БД
 
@@ -81,9 +85,43 @@ docker compose up --build
 
 # Интеграционный тест Scrapper -> Kafka -> Bot
 ./mvnw test -pl scrapper -am -Dtest=ScrapperKafkaIntegrationTest
+
+# Нагрузочные тесты кэша (занимают ~12 минут)
+./mvnw test -pl scrapper -am -Dtest=LinksLoadTest -Dload-tests=true
 ```
 
 Требования: JDK 25, Maven 3.9+, Docker (для Testcontainers в тестах).
+
+## Нагрузочное тестирование кэша
+
+### Конфигурация
+
+| Параметр                 | Значение                        |
+|--------------------------|---------------------------------|
+| Параллельных потоков     | 20 (по числу логических ядер)   |
+| Пользователей в БД       | 1 000                           |
+| Ссылок на пользователя   | 100 (~100 000 подписок итого)   |
+| Соотношение GET : POST   | 100 : 1                         |
+| Ramp-up                  | 60 с                            |
+| Stage                    | 300 с                           |
+| Итого продолжительность  | 360 с                           |
+
+### Результаты
+
+|                        | Без кэша  | С кэшем Valkey |
+|------------------------|-----------|----------------|
+| Всего запросов         | 1 588 071 | 2 973 163      |
+| RPS                    | 4 411     | 8 259          |
+| Avg, мс                | 3         | 1              |
+| p50, мс                | 4         | 1              |
+| p99, мс                | 9         | 7              |
+| 2xx                    | 1 588 071 | 2 973 163      |
+| 4xx / 5xx              | 0         | 0              |
+| 502 / 504              | 0         | 0              |
+
+### Выводы
+
+Кэш увеличил пропускную способность на **+87%** (4 411 -> 8 259 RPS) и вдвое снизил среднюю латентность (3 -> 1 мс). p99 изменился незначительно (9 -> 7 мс) — хвост определяется сетевыми накладными расходами, а не БД.
 
 ## Команды бота
 
