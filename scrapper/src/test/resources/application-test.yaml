@@ -9,6 +9,8 @@ app:
   database:
     access-type: SQL
   transport: rest
+  cache:
+    ttl: PT2S
   scheduler:
     interval: PT1M
   bot:
