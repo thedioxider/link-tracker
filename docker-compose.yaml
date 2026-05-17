@@ -1,3 +1,11 @@
+x-valkey-base: &valkey-base
+  image: valkey/valkey:8-alpine
+  healthcheck:
+    test: ["CMD", "valkey-cli", "ping"]
+    interval: 1s
+    timeout: 3s
+    retries: 10
+
 x-kafka-base: &kafka-base
   image: apache/kafka:4.0.2
   environment: &kafka-env
@@ -46,18 +54,53 @@ services:
       KAFKA_TOPIC_PARTITIONS: 3
       KAFKA_TOPIC_REPLICAS: 3
       KAFKA_TOPIC_MIN_IN_SYNC_REPLICAS: 2
+      VALKEY_NODES: valkey-1:6379,valkey-2:6379,valkey-3:6379
     env_file:
       - .env
       - scrapper/.env
     depends_on:
       database:
         condition: service_healthy
+      valkey-cluster-init:
+        condition: service_completed_successfully
       kafka-1:
         condition: service_started
       kafka-2:
         condition: service_started
       kafka-3:
         condition: service_started
+
+  valkey-1:
+    <<: *valkey-base
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --bind 0.0.0.0 --cluster-announce-hostname valkey-1
+    volumes:
+      - valkey-1:/data
+
+  valkey-2:
+    <<: *valkey-base
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --bind 0.0.0.0 --cluster-announce-hostname valkey-2
+    volumes:
+      - valkey-2:/data
+
+  valkey-3:
+    <<: *valkey-base
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --bind 0.0.0.0 --cluster-announce-hostname valkey-3
+    volumes:
+      - valkey-3:/data
+
+  valkey-cluster-init:
+    image: valkey/valkey:8-alpine
+    command: >
+      valkey-cli --cluster create
+      valkey-1:6379 valkey-2:6379 valkey-3:6379
+      --cluster-replicas 0 --cluster-yes
+    depends_on:
+      valkey-1:
+        condition: service_healthy
+      valkey-2:
+        condition: service_healthy
+      valkey-3:
+        condition: service_healthy
 
   database:
     image: postgres:18-alpine
@@ -116,3 +159,6 @@ services:
 
 volumes:
   postgresql:
+  valkey-1:
+  valkey-2:
+  valkey-3:

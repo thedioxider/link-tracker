@@ -6,8 +6,8 @@ spring:
     name: scrapper
   data:
     redis:
-      host: ${VALKEY_HOST}
-      port: ${VALKEY_PORT}
+      cluster:
+        nodes: ${VALKEY_NODES:}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
   grpc:
