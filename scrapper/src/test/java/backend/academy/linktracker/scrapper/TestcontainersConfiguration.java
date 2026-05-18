@@ -21,6 +21,6 @@ public class TestcontainersConfiguration {
     GenericContainer<?> valkeyContainer() {
         return new GenericContainer<>("valkey/valkey:8-alpine")
                 .withExposedPorts(6379)
-                .waitingFor(Wait.forLogMessage(".*Ready to accept connections.*", 1));
+                .waitingFor(Wait.forListeningPort());
     }
 }

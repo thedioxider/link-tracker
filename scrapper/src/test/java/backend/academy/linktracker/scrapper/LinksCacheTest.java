@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import backend.academy.linktracker.scrapper.data.ChatService;
-import backend.academy.linktracker.scrapper.data.LinkService;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,9 +34,6 @@ class LinksCacheTest implements WithAssertions {
 
     @Autowired
     ChatService chatService;
-
-    @Autowired
-    LinkService linkService;
 
     @Autowired
     CacheManager cacheManager;
@@ -96,11 +92,11 @@ class LinksCacheTest implements WithAssertions {
     }
 
     @Test
-    void cacheEntry_expiresAfterTtl() {
+    void cacheEntry_expiresAfterTtl() throws Exception {
         long chatId = 6004;
         chatService.register(chatId);
 
-        linkService.findAllTracked(chatId);
+        mockMvc.perform(get("/links").header("Tg-Chat-Id", chatId));
         assertThat(cacheManager.getCache(LINKS_CACHE).get(chatId)).isNotNull();
 
         await().atMost(5, SECONDS)
