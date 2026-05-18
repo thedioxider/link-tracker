@@ -49,11 +49,13 @@ public class LinkService {
         return subscriptionRepository.findAllByChatIdAndTag(chatId, tag);
     }
 
+    @CacheEvict(value = "links", key = "#chatId")
     public void addTag(long chatId, String url, String tag) throws ChatNotFoundException {
         requireChat(chatId);
         subscriptionRepository.addTag(chatId, url, tag);
     }
 
+    @CacheEvict(value = "links", key = "#chatId")
     public void removeTag(long chatId, String url, String tag) throws ChatNotFoundException {
         requireChat(chatId);
         subscriptionRepository.removeTag(chatId, url, tag);
