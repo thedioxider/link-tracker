@@ -96,11 +96,11 @@ class LinksCacheTest implements WithAssertions {
     }
 
     @Test
-    void cacheEntry_expiresAfterTtl() throws Exception {
+    void cacheEntry_expiresAfterTtl() {
         long chatId = 6004;
         chatService.register(chatId);
 
-        mockMvc.perform(get("/links").header("Tg-Chat-Id", chatId));
+        linkService.findAllTracked(chatId);
         assertThat(cacheManager.getCache(LINKS_CACHE).get(chatId)).isNotNull();
 
         await().atMost(5, SECONDS)
