@@ -23,7 +23,7 @@ services:
       dockerfile: bot/Dockerfile
       context: .
     environment:
-      APP_TRANSPORT: kafka
+      SPRING_PROFILES_ACTIVE: kafka
       SCRAPPER_ADDRESS: http://scrapper:8081
       KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
       KAFKA_TOPIC_NAME: link-updates
@@ -47,7 +47,7 @@ services:
       dockerfile: scrapper/Dockerfile
       context: .
     environment:
-      APP_TRANSPORT: kafka
+      SPRING_PROFILES_ACTIVE: kafka
       BOT_ADDRESS: http://bot:9090
       KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
       KAFKA_TOPIC_NAME: link-updates

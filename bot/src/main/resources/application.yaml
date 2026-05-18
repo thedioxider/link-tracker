@@ -4,10 +4,6 @@ server:
 spring:
   application:
     name: bot
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
-    consumer:
-      group-id: bot
   grpc:
     server:
       port: 9090
@@ -26,10 +22,7 @@ spring:
 app:
   database:
     access-type: ${ACCESS_TYPE:SQL}
-  transport: ${APP_TRANSPORT:kafka}
-  kafka:
-    topic-name: ${KAFKA_TOPIC_NAME}
-    retries: 3
+  transport: ${APP_TRANSPORT:rest}
   scrapper:
     base-url: ${SCRAPPER_ADDRESS:http://localhost:8081}
   telegram:

@@ -1,0 +1,11 @@
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    consumer:
+      group-id: bot
+
+app:
+  transport: kafka
+  kafka:
+    topic-name: ${KAFKA_TOPIC_NAME}
+    retries: 3
