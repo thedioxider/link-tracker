@@ -17,6 +17,7 @@ import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.wiremock.spring.EnableWireMock;
 
@@ -28,6 +29,9 @@ import org.wiremock.spring.EnableWireMock;
 class LinksCacheTest implements WithAssertions {
 
     private static final String LINKS_CACHE = "links";
+
+    @MockitoBean
+    LinkUpdatesScheduler scheduler;
 
     @Autowired
     MockMvc mockMvc;

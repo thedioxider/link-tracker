@@ -12,7 +12,7 @@ app:
   cache:
     ttl: PT2S
   scheduler:
-    interval: PT1M
+    interval: PT24H
   bot:
     base-url: ${wiremock.server.baseUrl}
   stackoverflow:
