@@ -51,7 +51,7 @@ import org.wiremock.spring.EnableWireMock;
 class ScrapperKafkaIntegrationTest implements WithAssertions {
 
     @Container
-    static final KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("apache/kafka:4.0.2"));
+    static final KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.0.2"));
 
     @DynamicPropertySource
     static void kafkaProps(DynamicPropertyRegistry registry) {
