@@ -10,7 +10,7 @@ app:
     access-type: SQL
   transport: rest
   cache:
-    ttl: PT2S
+    ttl: PT5S
   scheduler:
     interval: PT24H
   bot:
