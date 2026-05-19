@@ -12,5 +12,4 @@ import org.wiremock.spring.EnableWireMock;
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("test")
 @EnableWireMock
-public abstract class CommonIT implements WithAssertions {
-}
+public abstract class CommonIT implements WithAssertions {}
