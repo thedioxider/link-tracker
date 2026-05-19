@@ -13,7 +13,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeast;
 
 import backend.academy.linktracker.bot.CommonIT;
-import backend.academy.linktracker.bot.TelegramLoggedBot;
 import backend.academy.linktracker.bot.commands.states.ChatStateDispatcher;
 import com.google.gson.Gson;
 import com.pengrad.telegrambot.model.Message;
@@ -26,13 +25,9 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 class BotCommandTest extends CommonIT {
     private static final Gson GSON = new Gson();
-
-    @MockitoBean
-    TelegramLoggedBot telegramLoggedBot;
 
     @Autowired
     ChatStateDispatcher stateDispatcher;

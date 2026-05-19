@@ -14,22 +14,13 @@ import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 import backend.academy.linktracker.scrapper.data.ChatService;
 import backend.academy.linktracker.scrapper.data.LinkService;
 import java.util.List;
-import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
-import org.wiremock.spring.EnableWireMock;
 
-@SpringBootTest
-@Import(TestcontainersConfiguration.class)
-@ActiveProfiles("test")
-@EnableWireMock
-class LinkUpdatesSchedulerTest implements WithAssertions {
+class LinkUpdatesSchedulerTest extends CommonIT {
     @Autowired
     NotificationSender notificationSender;
 

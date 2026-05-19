@@ -1,25 +1,16 @@
 package backend.academy.linktracker.scrapper.data;
 
-import backend.academy.linktracker.scrapper.TestcontainersConfiguration;
+import backend.academy.linktracker.scrapper.CommonIT;
 import backend.academy.linktracker.scrapper.data.model.ChatDTO;
 import backend.academy.linktracker.scrapper.data.model.GitHubLink;
 import backend.academy.linktracker.scrapper.data.model.LinkDTO;
 import backend.academy.linktracker.scrapper.data.model.SubscriptionDTO;
 import java.time.Instant;
 import java.util.List;
-import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
-import org.wiremock.spring.EnableWireMock;
 
-@SpringBootTest
-@Import(TestcontainersConfiguration.class)
-@ActiveProfiles("test")
-@EnableWireMock
-abstract class AbstractRepositoryTest implements WithAssertions {
+abstract class AbstractRepositoryTest extends CommonIT {
     @Autowired
     ChatRepository chatRepository;
 

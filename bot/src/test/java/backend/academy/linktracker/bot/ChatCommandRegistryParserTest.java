@@ -9,25 +9,12 @@ import backend.academy.linktracker.bot.commands.UndefinedChatCommandFactory;
 import backend.academy.linktracker.bot.properties.TelegramProperties;
 import java.util.List;
 import java.util.Optional;
-import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.wiremock.spring.EnableWireMock;
 
-@SpringBootTest
-@Import(TestcontainersConfiguration.class)
-@ActiveProfiles("test")
-@EnableWireMock
-class ChatCommandRegistryParserTest implements WithAssertions {
-    @MockitoBean
-    TelegramBotListener telegramBotListener;
-
+class ChatCommandRegistryParserTest extends CommonIT {
     @Autowired
     List<ChatCommand> chatCommands;
 
