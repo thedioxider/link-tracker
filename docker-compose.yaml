@@ -1,11 +1,32 @@
+x-valkey-base: &valkey-base
+  image: valkey/valkey:8-alpine
+  healthcheck:
+    test: ["CMD", "valkey-cli", "ping"]
+    interval: 1s
+    timeout: 3s
+    retries: 10
+
+x-kafka-base: &kafka-base
+  image: apache/kafka:4.0.2
+  environment: &kafka-env
+    CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qg
+    KAFKA_PROCESS_ROLES: broker,controller
+    KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093
+    KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+    KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
 services:
   bot:
     build:
       dockerfile: bot/Dockerfile
       context: .
     environment:
-      APP_TRANSPORT: grpc
-      SCRAPPER_ADDRESS: http://scrapper:9091
+      SPRING_PROFILES_ACTIVE: kafka
+      SCRAPPER_ADDRESS: http://scrapper:8081
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+      KAFKA_TOPIC_NAME: link-updates
     env_file:
       - .env
       - bot/.env
@@ -14,19 +35,72 @@ services:
         condition: service_healthy
       scrapper:
         condition: service_started
+      kafka-1:
+        condition: service_started
+      kafka-2:
+        condition: service_started
+      kafka-3:
+        condition: service_started
 
   scrapper:
     build:
       dockerfile: scrapper/Dockerfile
       context: .
     environment:
-      APP_TRANSPORT: grpc
+      SPRING_PROFILES_ACTIVE: kafka
       BOT_ADDRESS: http://bot:9090
+      KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+      KAFKA_TOPIC_NAME: link-updates
+      KAFKA_TOPIC_PARTITIONS: 3
+      KAFKA_TOPIC_REPLICAS: 3
+      KAFKA_TOPIC_MIN_IN_SYNC_REPLICAS: 2
+      VALKEY_NODES: valkey-1:6379,valkey-2:6379,valkey-3:6379
     env_file:
       - .env
       - scrapper/.env
     depends_on:
       database:
+        condition: service_healthy
+      valkey-cluster-init:
+        condition: service_completed_successfully
+      kafka-1:
+        condition: service_started
+      kafka-2:
+        condition: service_started
+      kafka-3:
+        condition: service_started
+
+  valkey-1:
+    <<: *valkey-base
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --bind 0.0.0.0 --cluster-announce-hostname valkey-1
+    volumes:
+      - valkey-1:/data
+
+  valkey-2:
+    <<: *valkey-base
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --bind 0.0.0.0 --cluster-announce-hostname valkey-2
+    volumes:
+      - valkey-2:/data
+
+  valkey-3:
+    <<: *valkey-base
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --bind 0.0.0.0 --cluster-announce-hostname valkey-3
+    volumes:
+      - valkey-3:/data
+
+  valkey-cluster-init:
+    image: valkey/valkey:8-alpine
+    command: >
+      sh -c "valkey-cli -h valkey-1 cluster info | grep -q 'cluster_known_nodes:[2-9]' ||
+      valkey-cli --cluster create
+      valkey-1:6379 valkey-2:6379 valkey-3:6379
+      --cluster-replicas 0 --cluster-yes"
+    depends_on:
+      valkey-1:
+        condition: service_healthy
+      valkey-2:
+        condition: service_healthy
+      valkey-3:
         condition: service_healthy
 
   database:
@@ -38,12 +112,54 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - postgresql:/var/lib/postgresql/data
+      - postgresql:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 1s
       timeout: 5s
       retries: 5
 
+  kafka-1:
+    <<: *kafka-base
+    ports:
+      - 127.0.0.1:9092:9094
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-1:9092,EXTERNAL://localhost:9092
+
+  kafka-2:
+    <<: *kafka-base
+    ports:
+      - 127.0.0.1:9093:9094
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-2:9092,EXTERNAL://localhost:9093
+
+  kafka-3:
+    <<: *kafka-base
+    ports:
+      - 127.0.0.1:9094:9094
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-3:9092,EXTERNAL://localhost:9094
+
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    ports:
+      - 127.0.0.1:8090:8080
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+    depends_on:
+      - kafka-1
+      - kafka-2
+      - kafka-3
+
 volumes:
   postgresql:
+  valkey-1:
+  valkey-2:
+  valkey-3:

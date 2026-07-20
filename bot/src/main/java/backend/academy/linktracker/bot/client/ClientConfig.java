@@ -13,6 +13,7 @@ import java.util.function.BiConsumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -66,7 +67,7 @@ public class ClientConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(name = "app.transport", havingValue = "rest", matchIfMissing = true)
+    @ConditionalOnExpression("'${app.transport}' != 'grpc'")
     ScrapperClient scrapperRestClient(ScrapperProperties scrapperProperties) {
         RestClient restClient = baseClientBuilder(scrapperProperties.baseUrl(), (_, _) -> {})
                 .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {

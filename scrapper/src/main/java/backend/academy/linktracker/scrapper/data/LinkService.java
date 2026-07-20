@@ -12,6 +12,8 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
@@ -36,6 +38,7 @@ public class LinkService {
                 .orElseThrow(() -> new LinkNotTrackedException(chatId, url));
     }
 
+    @Cacheable(value = "links", key = "#chatId")
     public List<SubscriptionDTO> findAllTracked(long chatId) throws ChatNotFoundException {
         requireChat(chatId);
         return subscriptionRepository.findAllByChatId(chatId);
@@ -46,16 +49,19 @@ public class LinkService {
         return subscriptionRepository.findAllByChatIdAndTag(chatId, tag);
     }
 
+    @CacheEvict(value = "links", key = "#chatId")
     public void addTag(long chatId, String url, String tag) throws ChatNotFoundException {
         requireChat(chatId);
         subscriptionRepository.addTag(chatId, url, tag);
     }
 
+    @CacheEvict(value = "links", key = "#chatId")
     public void removeTag(long chatId, String url, String tag) throws ChatNotFoundException {
         requireChat(chatId);
         subscriptionRepository.removeTag(chatId, url, tag);
     }
 
+    @CacheEvict(value = "links", key = "#chatId")
     @Transactional
     public SubscriptionDTO track(long chatId, String url, List<String> tags, List<String> filters)
             throws LinkAlreadyTrackedException, ChatNotFoundException {
@@ -66,6 +72,7 @@ public class LinkService {
                 .orElseThrow(() -> new LinkAlreadyTrackedException(chatId, url));
     }
 
+    @CacheEvict(value = "links", key = "#chatId")
     @Transactional
     public SubscriptionDTO untrack(long chatId, String url) throws LinkNotTrackedException, ChatNotFoundException {
         requireChat(chatId);

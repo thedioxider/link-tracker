@@ -3,7 +3,9 @@ package backend.academy.linktracker.scrapper;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
@@ -12,5 +14,13 @@ public class TestcontainersConfiguration {
     @ServiceConnection
     PostgreSQLContainer<?> postgresContainer() {
         return new PostgreSQLContainer<>("postgres:18-alpine");
+    }
+
+    @Bean
+    @ServiceConnection("redis")
+    GenericContainer<?> valkeyContainer() {
+        return new GenericContainer<>("valkey/valkey:8-alpine")
+                .withExposedPorts(6379)
+                .waitingFor(Wait.forListeningPort());
     }
 }

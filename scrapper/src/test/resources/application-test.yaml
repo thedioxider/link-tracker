@@ -8,8 +8,11 @@ spring:
 app:
   database:
     access-type: SQL
+  transport: rest
+  cache:
+    ttl: PT5S
   scheduler:
-    interval: PT1M
+    interval: PT24H
   bot:
     base-url: ${wiremock.server.baseUrl}
   stackoverflow:

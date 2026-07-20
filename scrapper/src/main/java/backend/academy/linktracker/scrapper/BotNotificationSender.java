@@ -5,9 +5,11 @@ import backend.academy.linktracker.scrapper.client.dto.LinkUpdate;
 import java.net.URI;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Service;
 
 @Service
+@ConditionalOnExpression("'${app.transport}' != 'kafka'")
 @RequiredArgsConstructor
 public class BotNotificationSender implements NotificationSender {
     private final BotClient botClient;

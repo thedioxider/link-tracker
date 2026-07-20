@@ -55,4 +55,5 @@ test:
     - apk add --no-cache docker-cli gcompat
     - echo "$CI_JOB_TOKEN" | docker login gitlab.education.tbank.ru:443 -u gitlab-ci-token --password-stdin
   script:
-    - ./mvnw verify
+    # Quality checks are already enforced by the lint stage; skip them here to stay within the job timeout.
+    - ./mvnw verify -Dspotless.skip=true -Dmodernizer.skip=true -Dspotbugs.skip=true -Dpmd.skip=true -Dcpd.skip=true
